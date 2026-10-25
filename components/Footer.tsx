@@ -264,7 +264,7 @@ export default function Footer() {
         {/* Legal links */}
         <div className="flex flex-col gap-4 text-xs sm:flex-row sm:items-center sm:justify-between">
           <p style={{ color: COLORS.textMuted }}>
-            © {new Date().getFullYear()} Bring Your Own Bite. All rights
+           © 2026 Bring Your Own BiteAll rights
             reserved.
           </p>
 

@@ -24,12 +24,12 @@ const navLinks = [
   },
   {
     label: "Join a Bite",
-    href: "/bites",
+    href: "/join-a-bite",
     icon: Users,
   },
   {
     label: "How it works",
-    href: "/#how-it-works",
+    href: "/how-it-works",
     icon: Info,
   },
   {

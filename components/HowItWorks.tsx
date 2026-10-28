@@ -1,14 +1,10 @@
 
 import Link from "next/link";
 import {
-  MapPin,
-  Utensils,
-  Heart,
   ArrowRight,
-  Search,
-  CheckCircle2,
   Users,
   CalendarPlus,
+  CheckCircle2,
   Sparkles,
 } from "lucide-react";
 import { COLORS } from "@/lib/colors";
@@ -16,30 +12,14 @@ import { COLORS } from "@/lib/colors";
 const experiences = [
   {
     number: "01",
-    eyebrow: "FIND YOUR PLACE",
-    title: "Explore Places",
-    description:
-      "Discover garden cafés, picnic spots, rooftops, and unique venues where bringing your own food is welcome.",
-    points: [
-      "Discover BYO-friendly venues",
-      "Compare locations and policies",
-      "Find a place for your plans",
-    ],
-    icon: MapPin,
-    accent: COLORS.primaryLight,
-    href: "/explore",
-    action: "Explore places",
-  },
-  {
-    number: "02",
     eyebrow: "MEET YOUR PEOPLE",
     title: "Join a Bite",
     description:
-      "Join a platform-hosted or partner-hosted gathering, bring your favourite food, and meet people who share your interests.",
+      "Discover upcoming gatherings, meet your host, bring your favourite food, and connect with people who enjoy good food and good company.",
     points: [
       "Discover upcoming gatherings",
-      "Reserve your seat",
-      "Share food and good company",
+      "View hosts, locations, and event details",
+      "Join a group and share the experience",
     ],
     icon: Users,
     accent: "#F4E2D9",
@@ -47,15 +27,15 @@ const experiences = [
     action: "Find a gathering",
   },
   {
-    number: "03",
+    number: "02",
     eyebrow: "BRING PEOPLE TOGETHER",
     title: "Host a Bite",
     description:
-      "Turn your idea into a gathering. Plan a picnic, organise a casual meetup, or bring people together over a shared meal.",
+      "Turn your idea into a gathering. Organise a picnic, plan a casual meetup, and bring people together over food at a public picnic-friendly spot.",
     points: [
-      "Create your gathering",
-      "Choose a suitable location",
-      "Welcome people to your event",
+      "Create your own gathering",
+      "Choose a suitable public location",
+      "Set event details and manage attendees",
     ],
     icon: CalendarPlus,
     accent: COLORS.accent,
@@ -93,13 +73,12 @@ export default function HowItWorks() {
               className="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl lg:text-5xl xl:text-6xl"
               style={{ color: COLORS.text }}
             >
-              One idea.
-              <br className="sm:hidden" /> Three ways to
+              Two ways to connect.
               <span
                 className="block"
                 style={{ color: COLORS.primary }}
               >
-                make it memorable.
+                Endless memories.
               </span>
             </h2>
 
@@ -107,9 +86,9 @@ export default function HowItWorks() {
               className="mt-5 max-w-2xl text-sm leading-7 sm:text-base sm:leading-8"
               style={{ color: COLORS.textSecondary }}
             >
-              Whether you want to find a place for your own food,
-              meet new people over a meal, or organise a gathering
-              yourself, BYOBite gives you a way to bring it all together.
+              Come together over food, meet new people, and
+              make meaningful memories. Join a gathering or
+              create your own with BYOBite.
             </p>
           </div>
 
@@ -140,14 +119,14 @@ export default function HowItWorks() {
                 className="mt-1 text-xs"
                 style={{ color: COLORS.textMuted }}
               >
-                Discover your own way to connect.
+                Join a Bite or create your own.
               </p>
             </div>
           </div>
         </div>
 
-        {/* Three core experiences */}
-        <div className="mt-10 grid grid-cols-1 gap-5 sm:mt-14 md:grid-cols-2 xl:grid-cols-3 xl:gap-6">
+        {/* Two core experiences */}
+        <div className="mx-auto mt-10 grid max-w-5xl grid-cols-1 gap-5 sm:mt-14 md:grid-cols-2 xl:gap-6">
           {experiences.map((experience) => {
             const Icon = experience.icon;
 
@@ -278,23 +257,23 @@ export default function HowItWorks() {
                 className="mt-2 max-w-2xl text-sm leading-6"
                 style={{ color: "rgba(255,255,255,0.78)" }}
               >
-                Find your next favourite spot, join a gathering,
-                or create an experience people will remember.
+                Find your people, share your favourite food,
+                and create experiences worth remembering.
               </p>
             </div>
           </div>
 
           <div className="flex flex-col gap-3 sm:flex-row">
             <Link
-              href="/explore"
+              href="/bites"
               className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-semibold transition-all hover:-translate-y-0.5 sm:w-fit"
               style={{
                 backgroundColor: COLORS.surface,
                 color: COLORS.primary,
               }}
             >
-              <Search size={17} />
-              Get started
+              <Users size={17} />
+              Join a Bite
               <ArrowRight size={17} />
             </Link>
 
@@ -306,7 +285,7 @@ export default function HowItWorks() {
                 color: COLORS.textInverse,
               }}
             >
-              <Heart size={17} />
+              <CalendarPlus size={17} />
               Host a Bite
             </Link>
           </div>

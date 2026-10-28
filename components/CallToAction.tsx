@@ -4,30 +4,24 @@
 import Link from "next/link";
 import {
   ArrowRight,
-  MapPin,
   Sparkles,
   Users,
   CalendarPlus,
+  UtensilsCrossed,
 } from "lucide-react";
 import { COLORS } from "@/lib/colors";
 
 const experiences = [
   {
-    icon: MapPin,
-    title: "Explore Places",
-    description: "Discover venues for your next outing.",
-    href: "/explore",
-  },
-  {
     icon: Users,
     title: "Join a Bite",
-    description: "Find gatherings and meet new people.",
+    description: "Discover gatherings, meet new people, and share good food.",
     href: "/bites",
   },
   {
     icon: CalendarPlus,
     title: "Host a Bite",
-    description: "Bring people together your way.",
+    description: "Create a gathering and bring your community together.",
     href: "/host-a-bite",
   },
 ];
@@ -68,7 +62,7 @@ export default function CallToAction() {
               }}
             >
               <Sparkles size={14} />
-              Your plans, your food, your way
+              Bring your own food. Find your people.
             </span>
 
             <h2 className="mt-6 text-3xl font-semibold leading-tight tracking-tight text-white sm:text-4xl lg:text-6xl">
@@ -77,28 +71,29 @@ export default function CallToAction() {
                 className="block"
                 style={{ color: COLORS.accent }}
               >
-                Great places. Better company.
+                Better company.
               </span>
             </h2>
 
             <p className="mt-5 max-w-2xl text-sm leading-7 text-white/75 sm:text-base sm:leading-8">
-              Discover welcoming places, bring the food you love,
-              join a gathering, or host one of your own. However you
-              choose to connect, BYOBite helps make the experience
-              memorable.
+              Life is better when shared. Join a Bite to connect with
+              people over food, or host your own gathering at a
+              public picnic-friendly spot. Bring what you love,
+              meet your people, and make memories together.
             </p>
 
             {/* Primary actions */}
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link
-                href="/explore"
+                href="/bites"
                 className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5"
                 style={{
                   backgroundColor: COLORS.accent,
                   color: COLORS.primary,
                 }}
               >
-                Explore places
+                <Users size={17} />
+                Join a Bite
                 <ArrowRight
                   size={17}
                   className="transition-transform duration-200 group-hover:translate-x-1"
@@ -106,33 +101,20 @@ export default function CallToAction() {
               </Link>
 
               <Link
-                href="/bites"
+                href="/host-a-bite"
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/25 px-6 py-3 text-sm font-semibold text-white transition-colors duration-200 hover:bg-white/10"
               >
-                <Users size={17} />
-                Join a Bite
+                <CalendarPlus size={17} />
+                Host a Bite
               </Link>
             </div>
 
-            <Link
-              href="/host-a-bite"
-              className="group mt-5 inline-flex items-center gap-2 text-sm font-medium text-white/80 transition-colors hover:text-white"
-            >
-              Have a gathering in mind?{" "}
-              <span
-                className="font-semibold"
-                style={{ color: COLORS.accent }}
-              >
-                Host a Bite
-              </span>
-              <ArrowRight
-                size={15}
-                className="transition-transform group-hover:translate-x-1"
-              />
-            </Link>
+            <p className="mt-5 text-sm text-white/65">
+              Your food. Your people. Your kind of gathering.
+            </p>
           </div>
 
-          {/* Decorative map icon */}
+          {/* Decorative food and community icon */}
           <div className="hidden lg:flex lg:justify-end">
             <div className="flex size-40 items-center justify-center rounded-full border border-white/20 bg-white/[0.06] xl:size-52">
               <div
@@ -142,14 +124,14 @@ export default function CallToAction() {
                   color: COLORS.primary,
                 }}
               >
-                <MapPin size={48} strokeWidth={1.5} />
+                <UtensilsCrossed size={48} strokeWidth={1.5} />
               </div>
             </div>
           </div>
         </div>
 
-        {/* Experience shortcuts */}
-        <div className="relative z-10 mt-12 grid gap-3 border-t border-white/15 pt-7 sm:grid-cols-3 lg:mt-14">
+        {/* Core experience shortcuts */}
+        <div className="relative z-10 mt-12 grid gap-3 border-t border-white/15 pt-7 sm:grid-cols-2 lg:mt-14 lg:gap-5">
           {experiences.map((experience) => {
             const Icon = experience.icon;
 
@@ -157,30 +139,30 @@ export default function CallToAction() {
               <Link
                 key={experience.title}
                 href={experience.href}
-                className="group flex items-start gap-3 rounded-2xl p-3 transition-colors duration-200 hover:bg-white/[0.07] sm:p-4"
+                className="group flex items-start gap-4 rounded-2xl p-4 transition-colors duration-200 hover:bg-white/[0.07] sm:p-5"
               >
                 <div
-                  className="flex size-10 shrink-0 items-center justify-center rounded-xl"
+                  className="flex size-11 shrink-0 items-center justify-center rounded-xl"
                   style={{
                     backgroundColor: "rgba(255,255,255,0.10)",
                     color: COLORS.accent,
                   }}
                 >
-                  <Icon size={19} strokeWidth={1.8} />
+                  <Icon size={20} strokeWidth={1.8} />
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <h3 className="text-sm font-semibold text-white">
+                  <h3 className="text-sm font-semibold text-white sm:text-base">
                     {experience.title}
                   </h3>
 
-                  <p className="mt-1 text-xs leading-5 text-white/65">
+                  <p className="mt-1 text-xs leading-5 text-white/65 sm:text-sm">
                     {experience.description}
                   </p>
                 </div>
 
                 <ArrowRight
-                  size={16}
+                  size={17}
                   className="mt-1 shrink-0 text-white/60 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-white"
                 />
               </Link>

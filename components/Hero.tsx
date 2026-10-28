@@ -2,38 +2,25 @@
 import Image from "next/image";
 import Link from "next/link";
 import {
-  MapPin,
   ArrowRight,
-  Search,
   Users,
   CalendarPlus,
 } from "lucide-react";
 import { COLORS } from "@/lib/colors";
 
-const categories = [
-  "Garden cafés",
-  "Picnic spots",
-  "Unique hideaways",
-];
-
 const experiences = [
   {
-    title: "Explore Places",
-    description: "Find venues that welcome your own food.",
-    href: "/explore",
-    icon: MapPin,
-    accent: COLORS.primaryLight,
-  },
-  {
     title: "Join a Bite",
-    description: "Meet people at food-loving gatherings.",
-    href: "/bites",
+    description:
+      "Discover upcoming gatherings, meet your host, and join people who love sharing food and good company.",
+    href: "/join-a-bite",
     icon: Users,
     accent: "#F7E8DF",
   },
   {
     title: "Host a Bite",
-    description: "Create a gathering of your own.",
+    description:
+      "Bring people together. Choose a public picnic-friendly spot, set the details, and create a gathering of your own.",
     href: "/host-a-bite",
     icon: CalendarPlus,
     accent: "#F0E9DD",
@@ -46,7 +33,7 @@ export default function Hero() {
       className="w-full overflow-hidden"
       style={{ backgroundColor: COLORS.background }}
     >
-      <div className="mx-auto w-full max-w-[1600px] px-5 py-10 sm:px-8  lg:px-12  xl:px-16 ">
+      <div className="mx-auto w-full max-w-[1600px] px-5 py-10 sm:px-8 lg:px-12 xl:px-16">
         <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-14 xl:gap-20">
           {/* Left: Hero content */}
           <div className="relative z-10 w-full">
@@ -73,10 +60,10 @@ export default function Hero() {
             >
               Good food.
               <br />
-              Great places.
+              Great company.
               <br />
               <span style={{ color: COLORS.primary }}>
-                Better company.
+                Better together.
               </span>
             </h1>
 
@@ -84,23 +71,23 @@ export default function Hero() {
               className="mt-6 max-w-xl text-base leading-7 sm:text-lg sm:leading-8"
               style={{ color: COLORS.textSecondary }}
             >
-              Discover places where you can bring your favourite food,
-              join gatherings with like-minded people, or host a bite
-              and bring everyone together.
+              Bring your own food, meet new people, and make
+              meaningful memories. Join a gathering or host
+              your own at a public picnic-friendly spot.
             </p>
 
             {/* Primary actions */}
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <Link
-                href="/explore"
+                href="/join-a-bite"
                 className="group inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5"
                 style={{
                   backgroundColor: COLORS.primary,
                   boxShadow: `0 8px 20px ${COLORS.shadow}`,
                 }}
               >
-                <MapPin size={17} />
-                Explore Places
+                <Users size={17} />
+                Join a Bite
                 <ArrowRight
                   size={16}
                   className="transition-transform group-hover:translate-x-0.5"
@@ -108,57 +95,38 @@ export default function Hero() {
               </Link>
 
               <Link
-                href="/bites"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border px-5 py-3.5 text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5"
+                href="/host-a-bite"
+                className="group inline-flex items-center justify-center gap-2 rounded-xl border px-5 py-3.5 text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5"
                 style={{
                   color: COLORS.primary,
                   backgroundColor: COLORS.surface,
                   borderColor: COLORS.border,
                 }}
               >
-                <Users size={17} />
-                Join a Bite
+                <CalendarPlus size={17} />
+                Host a Bite
+                <ArrowRight
+                  size={16}
+                  className="transition-transform group-hover:translate-x-0.5"
+                />
               </Link>
             </div>
 
-            
-
-            {/* Explore categories */}
-            <div className="mt-5 flex flex-wrap items-center gap-2">
-              <span
-                className="mr-1 text-xs font-medium"
-                style={{ color: COLORS.textMuted }}
-              >
-                Explore:
-              </span>
-
-              {categories.map((category) => (
-                <Link
-                  key={category}
-                  href={`/explore?category=${encodeURIComponent(category)}`}
-                  className="rounded-full border px-3 py-2 text-xs font-medium transition-colors hover:bg-white"
-                  style={{
-                    color: COLORS.textSecondary,
-                    borderColor: COLORS.border,
-                  }}
-                >
-                  {category}
-                </Link>
-              ))}
-            </div>
-
-            {/* Host a Bite prompt */}
-            <Link
-              href="/host-a-bite"
-              className="group mt-6 inline-flex items-center gap-2 text-sm font-semibold transition-opacity hover:opacity-75"
-              style={{ color: COLORS.primary }}
+            {/* Supporting message */}
+            <div
+              className="mt-6 flex items-start gap-3 text-sm leading-6"
+              style={{ color: COLORS.textSecondary }}
             >
-              Have an idea for a gathering? Host a Bite
-              <ArrowRight
-                size={16}
-                className="transition-transform group-hover:translate-x-1"
+              <Users
+                size={19}
+                className="mt-0.5 shrink-0"
+                color={COLORS.primary}
               />
-            </Link>
+              <p>
+                Come as you are. Bring what you love.
+                Leave with great memories.
+              </p>
+            </div>
           </div>
 
           {/* Right: Lifestyle image */}
@@ -171,11 +139,13 @@ export default function Hero() {
 
             <div
               className="relative aspect-[4/3] w-full overflow-hidden rounded-[2rem] sm:aspect-[5/4] lg:aspect-[4/4.2] xl:aspect-[5/4.5]"
-              style={{ backgroundColor: COLORS.surfaceSecondary }}
+              style={{
+                backgroundColor: COLORS.surfaceSecondary,
+              }}
             >
               <Image
                 src="/byowHero.jpeg"
-                alt="An inviting outdoor dining space for sharing food and making memories"
+                alt="Friends sharing food and enjoying an outdoor picnic together"
                 fill
                 priority
                 sizes="(max-width: 1023px) 100vw, 50vw"
@@ -208,8 +178,8 @@ export default function Hero() {
                 </p>
 
                 <p className="mt-3 max-w-sm text-sm leading-6 text-white/85 sm:text-base">
-                  The freedom to eat your way, wherever good company
-                  brings you together.
+                  Good food tastes even better when shared
+                  with great company.
                 </p>
               </div>
             </div>
@@ -250,8 +220,8 @@ export default function Hero() {
           </div>
         </div>
 
-        {/* Three experiences */}
-        <div className="mt-16 grid grid-cols-1 gap-4 sm:mt-20 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+        {/* Two core experiences */}
+        <div className="mx-auto mt-16 grid max-w-5xl grid-cols-1 gap-4 sm:mt-20 sm:grid-cols-2 sm:gap-5">
           {experiences.map((experience) => {
             const Icon = experience.icon;
 

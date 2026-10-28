@@ -3,7 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
-  MapPin,
   Users,
   CalendarPlus,
   Search,
@@ -11,9 +10,11 @@ import {
   Heart,
   CheckCircle2,
   Sparkles,
-  Compass,
   HandHeart,
+  MapPin,
+  UserPlus,
 } from "lucide-react";
+
 import { COLORS } from "@/lib/colors";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
@@ -21,78 +22,60 @@ import Header from "@/components/Header";
 const experiences = [
   {
     number: "01",
-    icon: Compass,
-    eyebrow: "FIND YOUR SPOT",
-    title: "Explore Places",
-    description:
-      "Discover welcoming spaces where you can bring your favourite food and enjoy it your way.",
-    points: [
-      "Browse places by category and location",
-      "Discover gardens, picnic spots and unique hideaways",
-      "Check venue details and outside-food policies",
-    ],
-    href: "/explore",
-    cta: "Explore places",
-    image:
-      "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1200&q=85",
-    imageAlt: "A welcoming outdoor dining space surrounded by greenery",
-  },
-  {
-    number: "02",
     icon: Users,
     eyebrow: "MEET YOUR PEOPLE",
     title: "Join a Bite",
     description:
-      "Find gatherings that match your interests, meet new people and share good food together.",
+      "Step outside your usual circle, meet new people, and enjoy a shared gathering over food. Come on your own or with friends.",
     points: [
-      "Discover upcoming food gatherings",
-      "Find the date, location and gathering details",
-      "Connect with people who enjoy similar experiences",
+      "Discover upcoming social gatherings",
+      "Check the date, location, and gathering details",
+      "Meet people and build meaningful connections",
     ],
     href: "/bites",
     cta: "Find a Bite",
     image:
       "https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=1200&q=85",
-    imageAlt: "Friends enjoying a meal together around a table",
+    imageAlt: "A group of people enjoying food and conversation together",
   },
   {
-    number: "03",
+    number: "02",
     icon: CalendarPlus,
-    eyebrow: "BRING EVERYONE TOGETHER",
+    eyebrow: "BRING PEOPLE TOGETHER",
     title: "Host a Bite",
     description:
-      "Have an idea for a gathering? Create your own experience and invite people to be part of it.",
+      "Have an idea for a picnic, potluck, or casual get-together? Create your own Bite and invite people to share the experience.",
     points: [
       "Give your gathering a name and description",
-      "Choose the date, time, venue and guest capacity",
-      "Share your idea and bring people together",
+      "Choose a public picnic-friendly location",
+      "Set the date, time, and guest capacity",
     ],
     href: "/host-a-bite",
-    cta: "Host your own Bite",
+    cta: "Host Your Own Bite",
     image:
       "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1200&q=85",
-    imageAlt: "A beautifully arranged table ready for a gathering",
+    imageAlt: "An inviting outdoor-style gathering arranged for guests",
   },
 ];
 
 const steps = [
   {
     icon: Search,
-    title: "Find your kind of experience",
+    title: "Find or create a Bite",
     description:
-      "Explore welcoming places or discover a gathering that fits your interests.",
+      "Browse upcoming gatherings to find one that interests you, or start your own and decide what kind of experience you want to create.",
   },
   {
     icon: Utensils,
-    title: "Bring what you love",
+    title: "Bring your own food",
     description:
-      "Plan your food around the venue's rules and the gathering's food arrangements.",
+      "Plan what you would like to eat and bring along. Follow the gathering details and any applicable location rules.",
   },
   {
     icon: Heart,
-    title: "Make a memory",
+    title: "Meet, share, and connect",
     description:
-      "Enjoy a new place, meet people, and make more room for good company.",
+      "Show up, enjoy the food, start conversations, and get to know people beyond your usual social circle.",
   },
 ];
 
@@ -100,9 +83,13 @@ export default function HowItWorksPage() {
   return (
     <main
       className="min-h-screen"
-      style={{ backgroundColor: COLORS.background, color: COLORS.text }}
+      style={{
+        backgroundColor: COLORS.background,
+        color: COLORS.text,
+      }}
     >
-        <Header/>
+      <Header />
+
       {/* Hero */}
       <section className="mx-auto max-w-[1440px] px-5 pb-14 pt-12 sm:px-8 sm:pb-20 sm:pt-16 lg:px-12">
         <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
@@ -115,16 +102,16 @@ export default function HowItWorksPage() {
               }}
             >
               <Sparkles size={14} />
-              Simple by design
+              Good food, new connections
             </span>
 
             <h1 className="mt-6 max-w-2xl text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
-              Good food brings us together.
+              Meet strangers.
               <span
                 className="mt-2 block"
                 style={{ color: COLORS.primary }}
               >
-                Here&apos;s how.
+                Leave as friends.
               </span>
             </h1>
 
@@ -132,27 +119,29 @@ export default function HowItWorksPage() {
               className="mt-6 max-w-xl text-base leading-7 sm:text-lg sm:leading-8"
               style={{ color: COLORS.textSecondary }}
             >
-              BYOBite makes it easier to discover places that welcome your
-              own food, join shared gatherings, and host experiences of your
-              own. Your food, your people, your way.
+              BYOBite brings people together through shared food and
+              social gatherings. Join a Bite to meet new people, or
+              host your own gathering and turn a simple idea into
+              a memorable experience.
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link
-                href="/explore"
-                className="inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-semibold transition-opacity hover:opacity-85"
+                href="/bites"
+                className="inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-semibold transition-all hover:-translate-y-0.5 hover:opacity-90"
                 style={{
                   backgroundColor: COLORS.primary,
                   color: COLORS.textInverse,
                   boxShadow: `0 8px 20px ${COLORS.shadow}`,
                 }}
               >
-                Get started
+                <Users size={17} />
+                Join a Bite
                 <ArrowRight size={17} />
               </Link>
 
               <Link
-                href="/bites"
+                href="/host-a-bite"
                 className="inline-flex items-center justify-center gap-2 rounded-xl border px-5 py-3.5 text-sm font-semibold transition-colors hover:bg-white"
                 style={{
                   backgroundColor: COLORS.surface,
@@ -160,8 +149,8 @@ export default function HowItWorksPage() {
                   color: COLORS.primary,
                 }}
               >
-                Find a gathering
-                <Users size={17} />
+                <CalendarPlus size={17} />
+                Host a Bite
               </Link>
             </div>
 
@@ -170,29 +159,32 @@ export default function HowItWorksPage() {
               style={{ color: COLORS.textSecondary }}
             >
               <CheckCircle2 size={17} color={COLORS.success} />
-              Discover. Connect. Gather.
+              Bring your food. Find your people. Make memories.
             </div>
           </div>
 
+          {/* Hero image */}
           <div className="relative">
             <div
+              aria-hidden="true"
               className="absolute -right-3 -top-3 h-28 w-28 rounded-full blur-3xl"
               style={{ backgroundColor: COLORS.accent }}
             />
+
             <div
               className="relative aspect-[5/4] overflow-hidden rounded-[2rem]"
               style={{ backgroundColor: COLORS.surfaceSecondary }}
             >
               <Image
                 src="https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?auto=format&fit=crop&w=1400&q=85"
-                alt="A welcoming meal prepared for sharing"
+                alt="Food prepared for people to enjoy together"
                 fill
                 priority
                 sizes="(max-width: 1023px) 100vw, 50vw"
                 className="object-cover"
               />
 
-              <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
 
               <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8">
                 <span
@@ -204,9 +196,14 @@ export default function HowItWorksPage() {
                 >
                   The BYOBite idea
                 </span>
+
                 <p className="mt-3 max-w-md text-2xl font-semibold leading-snug text-white sm:text-3xl">
-                  Less about where the food comes from. More about who you
-                  share it with.
+                  Less scrolling. More shared moments.
+                </p>
+
+                <p className="mt-3 max-w-md text-sm leading-6 text-white/80">
+                  Because some of the best connections start with
+                  a simple hello and something good to eat.
                 </p>
               </div>
             </div>
@@ -214,7 +211,7 @@ export default function HowItWorksPage() {
         </div>
       </section>
 
-      {/* Three ways */}
+      {/* Two core experiences */}
       <section
         className="border-y"
         style={{
@@ -228,21 +225,23 @@ export default function HowItWorksPage() {
               className="text-xs font-semibold uppercase tracking-[0.16em]"
               style={{ color: COLORS.secondary }}
             >
-              Three ways to experience BYOBite
+              Two ways to connect
             </p>
+
             <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
               Your next great Bite starts here
             </h2>
+
             <p
               className="mt-4 text-base leading-7"
               style={{ color: COLORS.textSecondary }}
             >
-              Come to discover a place, find your people, or create a
-              gathering that brings everyone together.
+              Come as you are, bring what you love, and find your
+              place in a community built around food and connection.
             </p>
           </div>
 
-          <div className="mt-12 grid gap-6 md:grid-cols-3">
+          <div className="mx-auto mt-12 grid max-w-5xl gap-6 md:grid-cols-2 lg:gap-8">
             {experiences.map((experience) => {
               const Icon = experience.icon;
 
@@ -260,9 +259,12 @@ export default function HowItWorksPage() {
                       src={experience.image}
                       alt={experience.imageAlt}
                       fill
-                      sizes="(max-width: 767px) 100vw, 33vw"
+                      sizes="(max-width: 767px) 100vw, 50vw"
                       className="object-cover transition-transform duration-500 group-hover:scale-105"
                     />
+
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
+
                     <span
                       className="absolute left-4 top-4 rounded-full px-3 py-1.5 text-xs font-semibold"
                       style={{
@@ -274,7 +276,7 @@ export default function HowItWorksPage() {
                     </span>
                   </div>
 
-                  <div className="p-6">
+                  <div className="p-6 sm:p-7">
                     <div
                       className="flex h-11 w-11 items-center justify-center rounded-xl"
                       style={{ backgroundColor: COLORS.primaryLight }}
@@ -289,12 +291,12 @@ export default function HowItWorksPage() {
                       {experience.eyebrow}
                     </p>
 
-                    <h3 className="mt-2 text-2xl font-semibold tracking-tight">
+                    <h3 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
                       {experience.title}
                     </h3>
 
                     <p
-                      className="mt-3 text-sm leading-6"
+                      className="mt-3 text-sm leading-6 sm:text-base"
                       style={{ color: COLORS.textSecondary }}
                     >
                       {experience.description}
@@ -311,6 +313,7 @@ export default function HowItWorksPage() {
                             className="mt-0.5 shrink-0"
                             color={COLORS.success}
                           />
+
                           <span style={{ color: COLORS.textSecondary }}>
                             {point}
                           </span>
@@ -320,7 +323,7 @@ export default function HowItWorksPage() {
 
                     <Link
                       href={experience.href}
-                      className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition-opacity hover:opacity-85"
+                      className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3.5 text-sm font-semibold transition-opacity hover:opacity-85"
                       style={{
                         backgroundColor: COLORS.primary,
                         color: COLORS.textInverse,
@@ -337,7 +340,7 @@ export default function HowItWorksPage() {
         </div>
       </section>
 
-      {/* Simple steps */}
+      {/* How it works */}
       <section className="mx-auto max-w-[1440px] px-5 py-14 sm:px-8 sm:py-20 lg:px-12">
         <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
           <div>
@@ -345,8 +348,9 @@ export default function HowItWorksPage() {
               className="text-xs font-semibold uppercase tracking-[0.16em]"
               style={{ color: COLORS.secondary }}
             >
-              It really is that simple
+              Simple by design
             </p>
+
             <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
               Three little steps.
               <span
@@ -356,23 +360,41 @@ export default function HowItWorksPage() {
                 A lot of good memories.
               </span>
             </h2>
+
             <p
               className="mt-5 text-base leading-7"
               style={{ color: COLORS.textSecondary }}
             >
-              Whether you&apos;re heading out solo, meeting new people, or
-              planning something with friends, start with an idea and let the
-              gathering take shape.
+              You don't need a big plan or a big group of friends.
+              Start by joining a gathering or hosting one yourself.
+              The rest begins with showing up and saying hello.
             </p>
 
-            <Link
-              href="/host-a-bite"
-              className="mt-7 inline-flex items-center gap-2 text-sm font-semibold"
-              style={{ color: COLORS.primary }}
-            >
-              Have an idea? Host a Bite
-              <ArrowRight size={17} />
-            </Link>
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
+              <Link
+                href="/bites"
+                className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition-opacity hover:opacity-85"
+                style={{
+                  backgroundColor: COLORS.primary,
+                  color: COLORS.textInverse,
+                }}
+              >
+                Find a Bite
+                <ArrowRight size={16} />
+              </Link>
+
+              <Link
+                href="/host-a-bite"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition-colors hover:bg-white"
+                style={{
+                  borderColor: COLORS.border,
+                  color: COLORS.primary,
+                }}
+              >
+                Start hosting
+                <CalendarPlus size={16} />
+              </Link>
+            </div>
           </div>
 
           <div className="space-y-4">
@@ -402,9 +424,11 @@ export default function HowItWorksPage() {
                     >
                       Step 0{index + 1}
                     </p>
+
                     <h3 className="mt-1 text-lg font-semibold">
                       {step.title}
                     </h3>
+
                     <p
                       className="mt-2 text-sm leading-6"
                       style={{ color: COLORS.textSecondary }}
@@ -419,53 +443,68 @@ export default function HowItWorksPage() {
         </div>
       </section>
 
-      {/* Closing CTA */}
+      {/* Community message */}
       <section className="px-5 pb-16 sm:px-8 sm:pb-24 lg:px-12">
         <div
-          className="mx-auto max-w-[1360px] overflow-hidden rounded-[2rem] px-6 py-12 text-center sm:px-12 sm:py-16"
+          className="relative mx-auto max-w-[1360px] overflow-hidden rounded-[2rem] px-6 py-12 text-center sm:px-12 sm:py-16"
           style={{ backgroundColor: COLORS.primary }}
         >
           <div
-            className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl"
-            style={{ backgroundColor: "rgba(255,255,255,0.14)" }}
-          >
-            <HandHeart size={24} color={COLORS.textInverse} />
-          </div>
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full border border-white/10 sm:h-72 sm:w-72"
+          />
 
-          <h2 className="mx-auto mt-5 max-w-2xl text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-            There&apos;s always room for one more at the table.
-          </h2>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-white/[0.05]"
+          />
 
-          <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-white/80 sm:text-base">
-            Find a welcoming place, join a gathering, or start something of
-            your own. Your next favourite memory could begin with a Bite.
-          </p>
-
-          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-            <Link
-              href="/explore"
-              className="inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-semibold"
-              style={{
-                backgroundColor: COLORS.surface,
-                color: COLORS.primary,
-              }}
+          <div className="relative z-10">
+            <div
+              className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl"
+              style={{ backgroundColor: "rgba(255,255,255,0.14)" }}
             >
-              Explore places
-              <MapPin size={16} />
-            </Link>
+              <HandHeart size={24} color={COLORS.textInverse} />
+            </div>
 
-            <Link
-              href="/bites"
-              className="inline-flex items-center justify-center gap-2 rounded-xl border px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
-              style={{ borderColor: "rgba(255,255,255,0.35)" }}
-            >
-              Join a Bite
-              <Users size={16} />
-            </Link>
+            <h2 className="mx-auto mt-5 max-w-2xl text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+              There's always room for one more friend.
+            </h2>
+
+            <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-white/80 sm:text-base">
+              Meet someone new, share a meal, and create memories
+              worth talking about. Your next favourite connection
+              could begin with a Bite.
+            </p>
+
+            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+              <Link
+                href="/bites"
+                className="inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-semibold transition-transform hover:-translate-y-0.5"
+                style={{
+                  backgroundColor: COLORS.surface,
+                  color: COLORS.primary,
+                }}
+              >
+                <UserPlus size={17} />
+                Find your people
+                <ArrowRight size={16} />
+              </Link>
+
+              <Link
+                href="/host-a-bite"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+                style={{ borderColor: "rgba(255,255,255,0.35)" }}
+              >
+                Host a Bite
+                <MapPin size={16} />
+              </Link>
+            </div>
           </div>
         </div>
       </section>
-      <Footer/>
+
+      <Footer />
     </main>
   );
 }

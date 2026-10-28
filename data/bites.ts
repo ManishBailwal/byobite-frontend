@@ -1,0 +1,111 @@
+
+export const bites = [
+  {
+    id: "1",
+    title: "Sunday Garden Picnic",
+    category: "Picnic",
+    host: "Aarav",
+    location: "Malsi Deer Park, Dehradun, Uttarakhand",
+    date: "2026-11-01",
+    time: "11:00 AM",
+    attendees: 5,
+    capacity: 10,
+    price: "Free",
+    description:
+      "Bring your favourite homemade snacks, a picnic blanket, and spend a relaxed Sunday meeting new people.",
+    image:
+      "https://images.unsplash.com/photo-1726753899977-a1d49365aca6?auto=format&fit=crop&w=1000&q=85",
+    food: "Bring your own food",
+    featured: true,
+  },
+  {
+    id: "2",
+    title: "Robber's Cave Picnic Meetup",
+    category: "Picnic",
+    host: "Meera",
+    location: "Robber's Cave (Guchhupani), Dehradun, Uttarakhand",
+    date: "2026-10-31",
+    time: "11:00 AM",
+    attendees: 7,
+    capacity: 12,
+    price: "Free",
+    description:
+      "Explore the beautiful surroundings of Robber's Cave, bring your favourite food, and meet new people in a relaxed outdoor setting.",
+    image:
+      "https://images.unsplash.com/photo-1780803318698-31e6556bd595?auto=format&fit=crop&w=1000&q=85",
+    food: "Bring your own food",
+    featured: true,
+  },
+  {
+    id: "3",
+    title: "Coffee, Conversations & Cake",
+    category: "Coffee & Chat",
+    host: "Riya",
+    location: "Dehradun, Uttarakhand",
+    date: "2026-11-07",
+    time: "4:00 PM",
+    attendees: 3,
+    capacity: 8,
+    price: "Free",
+    description:
+      "A laid-back meetup for people who love meaningful conversations, sweet treats, and new friendships.",
+    image:
+      "https://images.unsplash.com/photo-1445116572660-236099ec97a0?auto=format&fit=crop&w=1000&q=85",
+    food: "Bring your own treats",
+    featured: false,
+  },
+  {
+    id: "4",
+    title: "Sunset Foodie Meetup",
+    category: "Foodie Meetup",
+    host: "Kabir",
+    location: "Rishikesh, Uttarakhand",
+    date: "2026-11-08",
+    time: "5:00 PM",
+    attendees: 8,
+    capacity: 15,
+    price: "Free",
+    description:
+      "Meet local food lovers, share your favourite bites, and enjoy an easygoing evening outdoors.",
+    image:
+      "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1000&q=85",
+    food: "Bring your own food",
+    featured: false,
+  },
+  {
+    id: "5",
+    title: "Friends Around the Table",
+    category: "Outdoor Dining",
+    host: "Ananya",
+    location: "Mussoorie, Uttarakhand",
+    date: "2026-11-10",
+    time: "12:30 PM",
+    attendees: 4,
+    capacity: 8,
+    price: "Free",
+    description:
+      "Bring lunch, meet welcoming people, and enjoy an unhurried afternoon with a beautiful view.",
+    image:
+      "https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?auto=format&fit=crop&w=1000&q=85",
+    food: "Bring your own lunch",
+    featured: false,
+  },
+  {
+    id: "6",
+    title: "The Weekend Snack Club",
+    category: "Foodie Meetup",
+    host: "Dev",
+    location: "Dehradun, Uttarakhand",
+    date: "2026-11-14",
+    time: "3:00 PM",
+    attendees: 6,
+    capacity: 10,
+    price: "Free",
+    description:
+      "A friendly gathering to taste homemade snacks, exchange recipes, and find your next food buddy.",
+    image:
+      "https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=1000&q=85",
+    food: "Bring a snack",
+    featured: false,
+  },
+] as const;

@@ -3,7 +3,6 @@ import Link from "next/link";
 import {
   ArrowRight,
   Utensils,
-  MapPinned,
   Users,
   HeartHandshake,
   Sparkles,
@@ -15,17 +14,17 @@ import { COLORS } from "@/lib/colors";
 const benefits = [
   {
     number: "01",
-    title: "Discover your kind of place",
+    title: "Meet your kind of people",
     description:
-      "Explore garden cafés, peaceful picnic spots, and unique venues. Find places that welcome your own food and suit your plans.",
-    icon: MapPinned,
+      "Connect with people who enjoy good food, relaxed gatherings, and meaningful conversations. Turn a simple outing into a shared experience.",
+    icon: Users,
     background: COLORS.primaryLight,
   },
   {
     number: "02",
     title: "Bring the food you love",
     description:
-      "Homemade meals, favourite snacks, or a special treat. Choose a venue with a BYO policy that fits the way you want to eat.",
+      "Pack homemade meals, your favourite snacks, or something special. BYOBite is about sharing food your way, without making the meal complicated.",
     icon: Utensils,
     background: COLORS.accent,
   },
@@ -33,16 +32,16 @@ const benefits = [
     number: "03",
     title: "Join a Bite",
     description:
-      "Discover gatherings, meet new people, and share good food. Turn an ordinary outing into a chance to connect.",
-    icon: Users,
+      "Find upcoming community gatherings, learn about the host, and join people who are ready to share good food and good company.",
+    icon: HeartHandshake,
     background: "#F4E2D9",
   },
   {
     number: "04",
-    title: "Host your own gathering",
+    title: "Make it happen yourself",
     description:
-      "Bring your people together for a picnic, a casual meetup, or a memorable occasion. Create an experience that feels like you.",
-    icon: HeartHandshake,
+      "Create a picnic or casual meetup at a suitable public location. Set the details, manage attendees, and bring your idea to life.",
+    icon: CalendarPlus,
     background: "#EEE9DF",
   },
 ];
@@ -50,24 +49,21 @@ const benefits = [
 const experiences = [
   {
     number: "01",
-    title: "Explore Places",
-    description: "Find a venue for your next outing.",
-    href: "/explore",
-    icon: MapPinned,
+    eyebrow: "MEET YOUR PEOPLE",
+    title: "Join a Bite",
+    description: "Discover gatherings and share an experience.",
+    href: "/bites",
+    icon: Users,
+    action: "Find a gathering",
   },
   {
     number: "02",
-    title: "Join a Bite",
-    description: "Discover gatherings and meet people.",
-    href: "/bites",
-    icon: Users,
-  },
-  {
-    number: "03",
+    eyebrow: "BRING PEOPLE TOGETHER",
     title: "Host a Bite",
-    description: "Create a gathering of your own.",
+    description: "Create a gathering and invite others to join.",
     href: "/host-a-bite",
     icon: CalendarPlus,
+    action: "Create a gathering",
   },
 ];
 
@@ -86,6 +82,7 @@ export default function WhyBYOBite() {
                 className="h-px w-8"
                 style={{ backgroundColor: COLORS.secondary }}
               />
+
               <span
                 className="text-xs font-semibold uppercase tracking-[0.2em]"
                 style={{ color: COLORS.secondary }}
@@ -113,10 +110,10 @@ export default function WhyBYOBite() {
               className="text-base leading-8 sm:text-lg"
               style={{ color: COLORS.textSecondary }}
             >
-              BYOBite is about more than finding a place to eat.
-              Discover welcoming venues, join food-loving communities,
-              or host your own gathering. Bring your favourite food
-              and make every outing your own.
+              BYOBite brings people together over food and shared
+              experiences. Join a community gathering or host one
+              yourself. Bring your favourite food, meet new people,
+              and make time for the moments that matter.
             </p>
 
             <div className="mt-5 flex items-center gap-2">
@@ -125,6 +122,7 @@ export default function WhyBYOBite() {
                 color={COLORS.secondary}
                 strokeWidth={1.8}
               />
+
               <span
                 className="text-sm font-medium"
                 style={{ color: COLORS.primary }}
@@ -193,7 +191,7 @@ export default function WhyBYOBite() {
           })}
         </div>
 
-        {/* Three ways to experience BYOBite */}
+        {/* Two ways to experience BYOBite */}
         <div className="mt-16 sm:mt-20">
           <div className="mb-7 max-w-2xl">
             <p
@@ -214,12 +212,12 @@ export default function WhyBYOBite() {
               className="mt-3 text-sm leading-7 sm:text-base"
               style={{ color: COLORS.textSecondary }}
             >
-              Whether you are looking for a place, a gathering, or
-              an opportunity to bring people together, start here.
+              Come along and meet new people, or take the lead
+              and create a gathering of your own.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="mx-auto grid max-w-5xl grid-cols-1 gap-4 md:grid-cols-2">
             {experiences.map((experience) => {
               const Icon = experience.icon;
 
@@ -235,7 +233,7 @@ export default function WhyBYOBite() {
                   }}
                 >
                   <div
-                    className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl transition-colors duration-300"
+                    className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:scale-105"
                     style={{ backgroundColor: COLORS.primaryLight }}
                   >
                     <Icon
@@ -250,7 +248,7 @@ export default function WhyBYOBite() {
                       className="text-[10px] font-semibold tracking-[0.16em]"
                       style={{ color: COLORS.textMuted }}
                     >
-                      {experience.number}
+                      {experience.eyebrow}
                     </span>
 
                     <h4
@@ -266,20 +264,25 @@ export default function WhyBYOBite() {
                     >
                       {experience.description}
                     </p>
-                  </div>
 
-                  <ArrowRight
-                    size={19}
-                    className="shrink-0 transition-transform duration-300 group-hover:translate-x-1"
-                    color={COLORS.secondary}
-                  />
+                    <span
+                      className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold"
+                      style={{ color: COLORS.primary }}
+                    >
+                      {experience.action}
+                      <ArrowRight
+                        size={15}
+                        className="transition-transform duration-300 group-hover:translate-x-1"
+                      />
+                    </span>
+                  </div>
                 </Link>
               );
             })}
           </div>
         </div>
 
-        {/* Closing message */}
+        {/* Closing CTA */}
         <div
           className="relative mt-10 overflow-hidden rounded-3xl p-7 sm:mt-12 sm:p-10 lg:flex lg:items-center lg:justify-between lg:gap-8 lg:px-12 lg:py-10"
           style={{ backgroundColor: COLORS.primary }}
@@ -306,28 +309,29 @@ export default function WhyBYOBite() {
             </p>
 
             <h3 className="mt-3 text-2xl font-semibold leading-tight tracking-tight text-white sm:text-3xl lg:text-4xl">
-              The best memories aren't always on the menu.
+              Good food. Great people. Real connections.
             </h3>
 
             <p
               className="mt-3 max-w-xl text-sm leading-7 sm:text-base"
               style={{ color: "rgba(255,255,255,0.78)" }}
             >
-              Find your place, join a gathering, or create one.
-              Good food brings people together.
+              Join a gathering, share your favourite food,
+              or bring people together by hosting a Bite of
+              your own.
             </p>
           </div>
 
           <div className="relative z-10 mt-7 flex w-full shrink-0 flex-col gap-3 sm:w-fit sm:flex-row lg:mt-0">
             <Link
-              href="/explore"
+              href="/bites"
               className="inline-flex w-full items-center justify-center gap-2 rounded-xl px-6 py-4 text-sm font-semibold transition-transform duration-200 hover:-translate-y-0.5 sm:w-fit"
               style={{
                 backgroundColor: COLORS.surface,
                 color: COLORS.primary,
               }}
             >
-              Explore places
+              Join a Bite
               <ArrowRight size={17} />
             </Link>
 

@@ -4,48 +4,32 @@ import {
   ArrowRight,
   ArrowUpRight,
   CalendarPlus,
-  
   Mail,
-  MapPin,
   Users,
   Utensils,
+ 
 } from "lucide-react";
 import { COLORS } from "@/lib/colors";
 
-const exploreLinks = [
-  { label: "Explore places", href: "/explore" },
-  { label: "Join a Bite", href: "/bites" },
-  { label: "Host a Bite", href: "/host-a-bite" },
-  { label: "How it works", href: "/#how-it-works" },
-  { label: "Why BYOBite", href: "/#why-byobite" },
-];
-
-const destinationLinks = [
-  { label: "Dehradun", href: "/explore?location=dehradun" },
-  { label: "Rishikesh", href: "/explore?location=rishikesh" },
-  { label: "Mussoorie", href: "/explore?location=mussoorie" },
-  { label: "Haridwar", href: "/explore?location=haridwar" },
-];
-
 const experienceLinks = [
   {
-    title: "Explore Places",
-    description: "Find your next favourite spot.",
-    href: "/explore",
-    icon: MapPin,
-  },
-  {
     title: "Join a Bite",
-    description: "Meet people over good food.",
+    description: "Discover gatherings and meet people over good food.",
     href: "/bites",
     icon: Users,
   },
   {
     title: "Host a Bite",
-    description: "Bring your people together.",
+    description: "Create a gathering and bring people together.",
     href: "/host-a-bite",
     icon: CalendarPlus,
   },
+];
+
+const aboutLinks = [
+  { label: "How it works", href: "/#how-it-works" },
+  { label: "Why BYOBite", href: "/#why-byobite" },
+  { label: "Our story", href: "/about" },
 ];
 
 export default function Footer() {
@@ -58,8 +42,8 @@ export default function Footer() {
       }}
     >
       <div className="mx-auto w-full max-w-[1600px] px-5 pb-6 pt-14 sm:px-8 sm:pt-16 lg:px-12 xl:px-16">
-        {/* Experience shortcuts */}
-        <div className="mb-12 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {/* Core experience shortcuts */}
+        <div className="mb-12 grid grid-cols-1 gap-3 sm:grid-cols-2">
           {experienceLinks.map((experience) => {
             const Icon = experience.icon;
 
@@ -110,7 +94,7 @@ export default function Footer() {
         </div>
 
         {/* Main footer columns */}
-        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr] lg:gap-12">
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr] lg:gap-12">
           {/* Brand */}
           <div className="max-w-sm">
             <Link href="/" className="inline-flex items-center gap-3">
@@ -121,7 +105,7 @@ export default function Footer() {
                   color: COLORS.accent,
                 }}
               >
-                <MapPin size={22} />
+                <Utensils size={22} />
               </span>
 
               <span
@@ -137,9 +121,9 @@ export default function Footer() {
               className="mt-5 text-sm leading-7"
               style={{ color: COLORS.textSecondary }}
             >
-              Discover welcoming places, bring the food you love,
-              meet new people, and create memorable experiences
-              your way.
+              Bring your favourite food, meet new people, and make
+              meaningful connections through shared gatherings.
+              Join a Bite or host one of your own.
             </p>
 
             <a
@@ -169,55 +153,56 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Explore */}
+          {/* Join and host */}
           <div>
             <h3
               className="text-sm font-semibold"
               style={{ color: COLORS.text }}
             >
-              Explore BYOBite
+              Get started
             </h3>
 
             <ul className="mt-5 space-y-3.5">
-              {exploreLinks.map((link) => (
-                <li key={link.label}>
-                  <Link
-                    href={link.href}
-                    className="text-sm transition-colors hover:underline"
-                    style={{ color: COLORS.textSecondary }}
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
+              <li>
+                <Link
+                  href="/bites"
+                  className="text-sm transition-colors hover:underline"
+                  style={{ color: COLORS.textSecondary }}
+                >
+                  Join a Bite
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/host-a-bite"
+                  className="text-sm transition-colors hover:underline"
+                  style={{ color: COLORS.textSecondary }}
+                >
+                  Host a Bite
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/#how-it-works"
+                  className="text-sm transition-colors hover:underline"
+                  style={{ color: COLORS.textSecondary }}
+                >
+                  How it works
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/#why-byobite"
+                  className="text-sm transition-colors hover:underline"
+                  style={{ color: COLORS.textSecondary }}
+                >
+                  Why BYOBite
+                </Link>
+              </li>
             </ul>
           </div>
 
-          {/* Destinations */}
-          <div>
-            <h3
-              className="text-sm font-semibold"
-              style={{ color: COLORS.text }}
-            >
-              Popular destinations
-            </h3>
-
-            <ul className="mt-5 space-y-3.5">
-              {destinationLinks.map((link) => (
-                <li key={link.label}>
-                  <Link
-                    href={link.href}
-                    className="text-sm transition-colors hover:underline"
-                    style={{ color: COLORS.textSecondary }}
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* About */}
+          {/* About and contact */}
           <div>
             <h3
               className="text-sm font-semibold"
@@ -230,9 +215,9 @@ export default function Footer() {
               className="mt-5 text-sm leading-7"
               style={{ color: COLORS.textSecondary }}
             >
-              Good food, welcoming places, and meaningful connections.
-              Find a venue, join a gathering, or host an experience
-              of your own.
+              Good food brings people together. We make it easier
+              to find a gathering, share an experience, and turn
+              new connections into memorable moments.
             </p>
 
             <Link
@@ -264,9 +249,8 @@ export default function Footer() {
         {/* Legal links */}
         <div className="flex flex-col gap-4 text-xs sm:flex-row sm:items-center sm:justify-between">
           <p style={{ color: COLORS.textMuted }}>
-           © 2026 Bring Your Own BiteAll rights
-            reserved.
-          </p>
+  © 2026 Bring Your Own Bite. All rights reserved.
+</p>
 
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
             <Link

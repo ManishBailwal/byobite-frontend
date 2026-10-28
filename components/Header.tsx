@@ -17,11 +17,11 @@ import {
 import { COLORS } from "@/lib/colors";
 
 const navLinks = [
-  {
-    label: "Explore Places",
-    href: "/explore",
-    icon: MapPin,
-  },
+  // {
+  //   label: "Explore Places",
+  //   href: "/explore",
+  //   icon: MapPin,
+  // },
   {
     label: "Join a Bite",
     href: "/join-a-bite",

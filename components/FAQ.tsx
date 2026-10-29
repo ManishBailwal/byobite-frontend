@@ -45,6 +45,13 @@ const faqs = [
     answer:
       "If your plans change, let the host know as early as possible using the contact or communication method provided for that bite.",
   },
+
+{
+  question: "Is there a minimum age to join BYOBite?",
+  answer:
+    "Yes. BYOBite is exclusively for adults aged 21 and above. You must be at least 21 years old to join a Bite, host a gathering, or participate in the BYOBite community. This helps us create a comfortable, adult-focused environment for meeting new people and sharing food.",
+},
+
 ];
 
 export default function FAQ() {

@@ -7,16 +7,21 @@ import WhyBYOBite from "@/components/WhyBYOBite";
 import PopularLocations from "@/components/PopularLocations";
 import CallToAction from "@/components/CallToAction";
 import Footer from "@/components/Footer";
+import UpcomingBitesSection from "@/components/UpcomingBitesSection";
+import FeaturedBites from "@/components/FeaturedBites";
+import FAQ from "@/components/FAQ";
 
 export default function Home() {
   return (
     <main className="flex min-h-screen w-full flex-col">
       <Header />
       <Hero />
-      <FeaturedPlaces />
+      <FeaturedBites/>
+    
       <HowItWorks/>
       <WhyBYOBite/>
-      <PopularLocations/>
+      <FAQ/>
+      
       <CallToAction/>
       <Footer/>
     </main>

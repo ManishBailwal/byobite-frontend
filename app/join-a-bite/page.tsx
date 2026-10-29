@@ -17,7 +17,7 @@ import {
 import { COLORS } from "@/lib/colors";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
-import UpcomingBitesSection from "@/components/UpcomingBitesSection";
+import UpcomingBitesSection from "@/components/upcoming-bites/UpcomingBitesSection";
 
 const meetupSpotIdeas = [
   {
@@ -188,7 +188,7 @@ export default function BitesPage() {
       </section>
 
       {/* 1. Upcoming Bites — primary section */}
-      <UpcomingBitesSection/>
+     <UpcomingBitesSection/>
 
      
 

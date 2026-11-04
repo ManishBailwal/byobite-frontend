@@ -16,8 +16,8 @@ export default function Home() {
     <main className="flex min-h-screen w-full flex-col">
       <Header />
       <Hero />
-      <FeaturedBites/>
-    
+      {/* <FeaturedBites/>
+     */}
       <HowItWorks/>
       <WhyBYOBite/>
       <FAQ/>

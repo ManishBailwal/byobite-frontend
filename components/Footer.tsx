@@ -8,6 +8,7 @@ import {
   Users,
   Utensils,
  
+ 
 } from "lucide-react";
 import { COLORS } from "@/lib/colors";
 
@@ -98,24 +99,32 @@ export default function Footer() {
           {/* Brand */}
           <div className="max-w-sm">
             <Link href="/" className="inline-flex items-center gap-3">
-              <span
-                className="flex size-11 items-center justify-center rounded-2xl"
-                style={{
-                  backgroundColor: COLORS.primary,
-                  color: COLORS.accent,
-                }}
-              >
-                <Utensils size={22} />
-              </span>
+  <span
+    className="flex size-11 shrink-0 items-center justify-center rounded-2xl"
+    style={{
+      backgroundColor: COLORS.primary,
+      color: COLORS.accent,
+    }}
+  >
+    <Utensils size={22} />
+  </span>
 
-              <span
-                className="text-xl font-bold tracking-tight"
-                style={{ color: COLORS.text }}
-              >
-                Bring Your Own
-                <span style={{ color: COLORS.primary }}> Bite</span>
-              </span>
-            </Link>
+  <span className="flex flex-col leading-tight">
+    <span
+      className="text-xl font-bold tracking-tight"
+      style={{ color: COLORS.text }}
+    >
+      BYOBite
+    </span>
+
+    <span
+      className=" text-[11px] font-medium tracking-wide"
+      style={{ color: COLORS.primary }}
+    >
+      Bring People Together
+    </span>
+  </span>
+</Link>
 
             <p
               className="mt-5 text-sm leading-7"
@@ -127,18 +136,18 @@ export default function Footer() {
             </p>
 
             <a
-              href="mailto:hello@bringyourownbite.com"
+              href="mailto:byobite@mudbloom.in"
               className="mt-5 inline-flex items-center gap-2 text-sm font-medium transition-colors hover:underline"
               style={{ color: COLORS.primary }}
             >
               <Mail size={16} />
-              hello@bringyourownbite.com
+              byobite@mudbloom.in
               <ArrowUpRight size={14} />
             </a>
 
             <div className="mt-5 flex items-center gap-3">
               <a
-                href="https://www.instagram.com/"
+                href="https://www.instagram.com/bringyourownbite/"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
@@ -148,7 +157,21 @@ export default function Footer() {
                   color: COLORS.primary,
                 }}
               >
-                {/* <Instagram size={18} /> */}
+               <svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="18"
+  height="18"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  strokeWidth="1.8"
+  strokeLinecap="round"
+  strokeLinejoin="round"
+>
+  <rect x="3" y="3" width="18" height="18" rx="5" />
+  <circle cx="12" cy="12" r="4" />
+  <circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none" />
+</svg>
               </a>
             </div>
           </div>
@@ -254,7 +277,7 @@ export default function Footer() {
 
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
             <Link
-              href="/privacy"
+              href="/privacy-policy"
               className="transition-colors hover:underline"
               style={{ color: COLORS.textSecondary }}
             >
@@ -262,20 +285,38 @@ export default function Footer() {
             </Link>
 
             <Link
-              href="/terms"
+              href="/terms-and-conditions"
               className="transition-colors hover:underline"
               style={{ color: COLORS.textSecondary }}
             >
               Terms of service
             </Link>
 
-            <a
-              href="mailto:hello@bringyourownbite.com"
+            <Link
+              href="/pricing"
+              className="transition-colors hover:underline"
+              style={{ color: COLORS.textSecondary }}
+            >
+             Pricing
+            </Link>
+
+            <Link
+              href="/cancellation-refund"
+              className="transition-colors hover:underline"
+              style={{ color: COLORS.textSecondary }}
+            >
+              Cancellation & Refund Policy
+            </Link>
+
+
+
+            <Link
+              href="/contact"
               className="transition-colors hover:underline"
               style={{ color: COLORS.textSecondary }}
             >
               Contact
-            </a>
+            </Link>
           </div>
         </div>
       </div>

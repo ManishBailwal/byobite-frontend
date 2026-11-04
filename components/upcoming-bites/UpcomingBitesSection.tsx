@@ -3,24 +3,27 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
   CalendarDays,
   CheckCircle2,
   Clock,
-  Mail,
+  Loader2,
   MapPin,
-  MessageSquare,
-  Phone,
   Users,
   Utensils,
   X,
 } from "lucide-react";
 
+import {
+  publicBitesApi,
+  type BiteRecord,
+} from "@/app/api/bites.api";
+
 import { COLORS } from "@/lib/colors";
 import BiteSearchBar from "./BiteSearchBar";
-import { bites } from "@/data/bites";
 
 const categories = [
   "All Bites",
@@ -31,72 +34,165 @@ const categories = [
   "Outdoor Dining",
 ];
 
-function formatDate(date: string) {
-  return new Date(`${date}T12:00:00`).toLocaleDateString("en-IN", {
+function getAuthToken() {
+  if (typeof window === "undefined") return null;
+
+  return (
+    localStorage.getItem("accessToken") ||
+    sessionStorage.getItem("accessToken")
+  );
+}
+
+function formatDate(value: string) {
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "Date unavailable";
+
+  return date.toLocaleDateString("en-IN", {
     day: "numeric",
     month: "short",
+    year: "numeric",
   });
 }
 
+function formatTime(value: string) {
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "";
+
+  return date.toLocaleTimeString("en-IN", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function getCapacity(bite: BiteRecord) {
+  return bite.maxParticipants || bite.capacity || 0;
+}
+
+function getBookedCount(bite: BiteRecord) {
+  return bite._count?.bookings ?? 0;
+}
+
+function getRemainingSpots(bite: BiteRecord) {
+  return Math.max(0, getCapacity(bite) - getBookedCount(bite));
+}
+
 export default function UpcomingBitesSection() {
+  const router = useRouter();
+
+  const [bites, setBites] = useState<BiteRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState("");
+
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All Bites");
   const [sort, setSort] = useState("upcoming");
   const [country, setCountry] = useState("");
   const [city, setCity] = useState("");
 
-  const [joinedBites, setJoinedBites] = useState<string[]>([]);
   const [selectedBite, setSelectedBite] =
-    useState<(typeof bites)[number] | null>(null);
-  const [joinSuccess, setJoinSuccess] = useState(false);
-  const [joinError, setJoinError] = useState("");
+    useState<BiteRecord | null>(null);
 
-  const [joinForm, setJoinForm] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    attendees: "1",
-    message: "",
-  });
+  const [guestCount, setGuestCount] = useState("1");
+  const [bookingLoading, setBookingLoading] = useState(false);
+  const [bookingError, setBookingError] = useState("");
+  const [bookingSuccess, setBookingSuccess] = useState(false);
 
-  // Countries available in the current Bite dataset.
+  // =====================================================
+  // FETCH PUBLIC BITES
+  // =====================================================
+
+  useEffect(() => {
+    let active = true;
+
+    async function fetchBites() {
+      try {
+        setLoading(true);
+        setFetchError("");
+
+        const response = await publicBitesApi.getAll({
+          page: 1,
+          limit: 100,
+          status: "PUBLISHED",
+          sortBy: "startDate",
+          sortOrder: "asc",
+        });
+
+        if (!active) return;
+
+        const publicRecords = response.data.filter(
+          (bite) =>
+            bite.isPublic &&
+            bite.status === "PUBLISHED" &&
+            new Date(bite.endDate).getTime() > Date.now()
+        );
+
+        setBites(publicRecords);
+      } catch (error) {
+        if (!active) return;
+
+        setFetchError(
+          error instanceof Error
+            ? error.message
+            : "Unable to load upcoming Bites."
+        );
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    fetchBites();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // =====================================================
+  // FILTER OPTIONS
+  // =====================================================
+
   const countries = useMemo(
     () =>
       Array.from(
-        new Set(bites.map((bite) => bite.country))
+        new Set(bites.map((bite) => bite.country).filter(Boolean))
       ).sort(),
-    []
+    [bites]
   );
 
-  // Show all cities when no country is selected.
-  // When a country is selected, show only its cities.
   const cities = useMemo(
     () =>
       Array.from(
         new Set(
           bites
             .filter(
-              (bite) =>
-                !country || bite.country === country
+              (bite) => !country || bite.country === country
             )
             .map((bite) => bite.city)
+            .filter(Boolean)
         )
       ).sort(),
-    [country]
+    [bites, country]
   );
 
-  const filteredBites = useMemo(() => {
-    let result = bites.filter((bite) => {
-      const term = search.trim().toLowerCase();
+  // =====================================================
+  // FILTER AND SORT
+  // =====================================================
 
+  const filteredBites = useMemo(() => {
+    const term = search.trim().toLowerCase();
+
+    let result = bites.filter((bite) => {
       const matchesSearch =
         !term ||
         bite.title.toLowerCase().includes(term) ||
-        bite.location.toLowerCase().includes(term) ||
-        bite.host.toLowerCase().includes(term) ||
         bite.description.toLowerCase().includes(term) ||
         bite.city.toLowerCase().includes(term) ||
-        bite.country.toLowerCase().includes(term);
+        bite.country.toLowerCase().includes(term) ||
+        bite.host?.fullName?.toLowerCase().includes(term) ||
+        bite.venueName?.toLowerCase().includes(term) ||
+        bite.address?.toLowerCase().includes(term);
 
       const matchesCategory =
         category === "All Bites" ||
@@ -108,8 +204,7 @@ export default function UpcomingBitesSection() {
       const matchesCity =
         !city || bite.city === city;
 
-      const hasSpace =
-        bite.attendees < bite.capacity;
+      const hasSpace = getRemainingSpots(bite) > 0;
 
       return (
         matchesSearch &&
@@ -122,25 +217,27 @@ export default function UpcomingBitesSection() {
 
     if (sort === "popular") {
       result = [...result].sort(
-        (a, b) =>
-          b.attendees / b.capacity -
-          a.attendees / a.capacity
+        (a, b) => getBookedCount(b) - getBookedCount(a)
       );
     } else if (sort === "spots") {
       result = [...result].sort(
         (a, b) =>
-          b.capacity -
-          b.attendees -
-          (a.capacity - a.attendees)
+          getRemainingSpots(b) - getRemainingSpots(a)
       );
     } else {
-      result = [...result].sort((a, b) =>
-        a.date.localeCompare(b.date)
+      result = [...result].sort(
+        (a, b) =>
+          new Date(a.startDate).getTime() -
+          new Date(b.startDate).getTime()
       );
     }
 
     return result;
-  }, [search, category, sort, country, city]);
+  }, [bites, search, category, country, city, sort]);
+
+  // =====================================================
+  // FILTER ACTIONS
+  // =====================================================
 
   function clearFilters() {
     setSearch("");
@@ -150,71 +247,100 @@ export default function UpcomingBitesSection() {
     setSort("upcoming");
   }
 
-  function openJoinForm(bite: (typeof bites)[number]) {
-    if (joinedBites.includes(bite.id)) return;
+  // =====================================================
+  // BOOKING MODAL
+  // =====================================================
 
+  function openBooking(bite: BiteRecord) {
     setSelectedBite(bite);
-    setJoinSuccess(false);
-    setJoinError("");
-
-    setJoinForm({
-      name: "",
-      email: "",
-      phone: "",
-      attendees: "1",
-      message: "",
-    });
+    setGuestCount("1");
+    setBookingError("");
+    setBookingSuccess(false);
   }
 
-  function closeJoinForm() {
+  function closeBooking() {
+    if (bookingLoading) return;
+
     setSelectedBite(null);
-    setJoinSuccess(false);
-    setJoinError("");
+    setBookingError("");
+    setBookingSuccess(false);
   }
 
-  function handleJoinSubmit(
+  // =====================================================
+  // CONFIRM BOOKING
+  // =====================================================
+
+  async function handleBookingSubmit(
     event: React.FormEvent<HTMLFormElement>
   ) {
     event.preventDefault();
 
     if (!selectedBite) return;
 
-    const attendeeCount = Number(joinForm.attendees);
-    const remaining =
-      selectedBite.capacity - selectedBite.attendees;
+    const token = getAuthToken();
+
+    if (!token) {
+      router.push("/login");
+      return;
+    }
+
+    const count = Number(guestCount);
+    const remaining = getRemainingSpots(selectedBite);
 
     if (
-      !joinForm.name.trim() ||
-      !joinForm.email.trim()
+      !Number.isInteger(count) ||
+      count < 1 ||
+      count > remaining
     ) {
-      setJoinError(
-        "Please enter your name and email address."
+      setBookingError(
+        "Please select a valid number of available spots."
       );
       return;
     }
 
-    if (
-      !Number.isInteger(attendeeCount) ||
-      attendeeCount < 1 ||
-      attendeeCount > remaining
-    ) {
-      setJoinError(
-        "The number of attendees exceeds the available spots."
+    try {
+      setBookingLoading(true);
+      setBookingError("");
+
+      await publicBitesApi.book(
+        selectedBite.id,
+        count,
+        token
       );
-      return;
+
+      setBookingSuccess(true);
+
+      // Refresh the public list so the latest availability is shown.
+      const response = await publicBitesApi.getAll({
+        page: 1,
+        limit: 100,
+        status: "PUBLISHED",
+        sortBy: "startDate",
+        sortOrder: "asc",
+      });
+
+      setBites(
+        response.data.filter(
+          (bite) =>
+            bite.isPublic &&
+            bite.status === "PUBLISHED" &&
+            new Date(bite.endDate).getTime() > Date.now()
+        )
+      );
+    } catch (error) {
+      setBookingError(
+        error instanceof Error
+          ? error.message
+          : "Unable to complete your booking. Please try again."
+      );
+    } finally {
+      setBookingLoading(false);
     }
-
-    // Demo only: connect this handler to your backend API
-    // to save registrations and reserve actual spots.
-    setJoinedBites((current) =>
-      current.includes(selectedBite.id)
-        ? current
-        : [...current, selectedBite.id]
-    );
-
-    setJoinError("");
-    setJoinSuccess(true);
   }
+
+  // =====================================================
+  // RENDER
+  // =====================================================
 
   return (
     <section
@@ -242,7 +368,7 @@ export default function UpcomingBitesSection() {
         </p>
       </div>
 
-      {/* Search, country, city, and sorting */}
+      {/* Search and filters */}
       <BiteSearchBar
         search={search}
         onSearchChange={setSearch}
@@ -289,23 +415,80 @@ export default function UpcomingBitesSection() {
       </div>
 
       {/* Results count */}
-      <p
-        className="mt-5 text-sm"
-        style={{ color: COLORS.textSecondary }}
-      >
-        <strong style={{ color: COLORS.text }}>
-          {filteredBites.length}
-        </strong>{" "}
-        upcoming gatherings
-      </p>
+      {!loading && !fetchError && (
+        <p
+          className="mt-5 text-sm"
+          style={{ color: COLORS.textSecondary }}
+        >
+          <strong style={{ color: COLORS.text }}>
+            {filteredBites.length}
+          </strong>{" "}
+          upcoming gatherings
+        </p>
+      )}
+
+      {/* Loading */}
+      {loading && (
+        <div
+          className="mt-8 flex flex-col items-center justify-center rounded-2xl border py-16"
+          style={{
+            backgroundColor: COLORS.surface,
+            borderColor: COLORS.border,
+          }}
+        >
+          <Loader2
+            size={30}
+            className="animate-spin"
+            color={COLORS.primary}
+          />
+          <p
+            className="mt-4 text-sm"
+            style={{ color: COLORS.textSecondary }}
+          >
+            Finding upcoming Bites...
+          </p>
+        </div>
+      )}
+
+      {/* API error */}
+      {!loading && fetchError && (
+        <div
+          className="mt-8 rounded-2xl border px-5 py-12 text-center"
+          style={{
+            backgroundColor: COLORS.surface,
+            borderColor: COLORS.border,
+          }}
+        >
+          <p className="font-semibold">
+            Unable to load Bites
+          </p>
+
+          <p
+            className="mt-2 text-sm"
+            style={{ color: COLORS.textSecondary }}
+          >
+            {fetchError}
+          </p>
+
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="mt-5 rounded-xl px-5 py-3 text-sm font-semibold"
+            style={{
+              backgroundColor: COLORS.primary,
+              color: COLORS.textInverse,
+            }}
+          >
+            Try again
+          </button>
+        </div>
+      )}
 
       {/* Bite cards */}
-      {filteredBites.length > 0 ? (
+      {!loading && !fetchError && filteredBites.length > 0 && (
         <div className="mt-5 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {filteredBites.map((bite) => {
-            const joined = joinedBites.includes(bite.id);
-            const remaining =
-              bite.capacity - bite.attendees;
+            const remaining = getRemainingSpots(bite);
 
             return (
               <article
@@ -316,14 +499,30 @@ export default function UpcomingBitesSection() {
                   borderColor: COLORS.borderLight,
                 }}
               >
+                {/* Cover image */}
                 <div className="relative aspect-[5/3] overflow-hidden">
-                  <Image
-                    src={bite.image}
-                    alt={bite.title}
-                    fill
-                    sizes="(max-width: 639px) 100vw, (max-width: 1279px) 50vw, 33vw"
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
+                  {bite.coverImage ? (
+                    <Image
+                      src={bite.coverImage}
+                      alt={bite.title}
+                      fill
+                      unoptimized
+                      sizes="(max-width: 639px) 100vw, (max-width: 1279px) 50vw, 33vw"
+                      className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div
+                      className="flex h-full items-center justify-center"
+                      style={{
+                        backgroundColor: COLORS.primaryLight,
+                      }}
+                    >
+                      <Utensils
+                        size={42}
+                        color={COLORS.primary}
+                      />
+                    </div>
+                  )}
 
                   <div className="absolute left-3 top-3">
                     <span
@@ -336,41 +535,16 @@ export default function UpcomingBitesSection() {
                       {bite.category}
                     </span>
                   </div>
-
-                  {bite.featured && (
-                    <div className="absolute right-3 top-3">
-                      <span
-                        className="rounded-full px-3 py-1.5 text-xs font-semibold"
-                        style={{
-                          backgroundColor: COLORS.accent,
-                          color: COLORS.primary,
-                        }}
-                      >
-                        Featured
-                      </span>
-                    </div>
-                  )}
                 </div>
 
+                {/* Card content */}
                 <div className="p-5 sm:p-6">
-                  <div className="flex items-start justify-between gap-3">
-                    <h3 className="text-lg font-semibold tracking-tight">
-                      {bite.title}
-                    </h3>
-
-                    <span
-                      className="shrink-0 rounded-lg px-2.5 py-1.5 text-sm font-semibold"
-                      style={{
-                        backgroundColor: COLORS.successLight,
-                        color: COLORS.success,
-                      }}
-                    >
-                      {bite.price}
-                    </span>
-                  </div>
+                  <h3 className="text-lg font-semibold tracking-tight">
+                    {bite.title}
+                  </h3>
 
                   <p
-                    className="mt-2 text-sm leading-6"
+                    className="mt-2 line-clamp-2 text-sm leading-6"
                     style={{ color: COLORS.textSecondary }}
                   >
                     {bite.description}
@@ -383,16 +557,20 @@ export default function UpcomingBitesSection() {
                         color={COLORS.primary}
                         className="shrink-0"
                       />
-                      <span>{formatDate(bite.date)}</span>
+
+                      <span>{formatDate(bite.startDate)}</span>
+
                       <span style={{ color: COLORS.textMuted }}>
                         ·
                       </span>
+
                       <Clock
                         size={15}
                         color={COLORS.primary}
                         className="shrink-0"
                       />
-                      <span>{bite.time}</span>
+
+                      <span>{formatTime(bite.startDate)}</span>
                     </div>
 
                     <div
@@ -404,7 +582,13 @@ export default function UpcomingBitesSection() {
                         color={COLORS.primary}
                         className="shrink-0"
                       />
-                      {bite.location}
+
+                      <span>
+                        {bite.venueName
+                          ? `${bite.venueName}, `
+                          : ""}
+                        {bite.city}, {bite.country}
+                      </span>
                     </div>
 
                     <div
@@ -416,25 +600,40 @@ export default function UpcomingBitesSection() {
                         color={COLORS.primary}
                         className="shrink-0"
                       />
-                      Hosted by {bite.host}
-                      <span style={{ color: COLORS.textMuted }}>
-                        ·
+
+                      <span>
+                        Hosted by {bite.host?.fullName || "BYOBite host"}
                       </span>
-                      {remaining}{" "}
-                      {remaining === 1 ? "spot" : "spots"} left
+                    </div>
+
+                    <div
+                      className="flex items-center gap-2"
+                      style={{ color: COLORS.textSecondary }}
+                    >
+                      <Users
+                        size={16}
+                        color={COLORS.primary}
+                        className="shrink-0"
+                      />
+
+                      <span>
+                        {remaining}{" "}
+                        {remaining === 1 ? "spot" : "spots"} remaining
+                      </span>
                     </div>
                   </div>
 
-                  <div
-                    className="mt-5 flex items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-medium"
-                    style={{
-                      backgroundColor: COLORS.primaryLight,
-                      color: COLORS.primary,
-                    }}
-                  >
-                    <Utensils size={15} />
-                    {bite.food}
-                  </div>
+                  {bite.requirements && (
+                    <div
+                      className="mt-5 rounded-xl px-3 py-2.5 text-xs leading-5"
+                      style={{
+                        backgroundColor: COLORS.primaryLight,
+                        color: COLORS.primary,
+                      }}
+                    >
+                      {bite.requirements}
+                    </div>
+                  )}
 
                   <div
                     className="mt-5 border-t pt-4"
@@ -442,28 +641,22 @@ export default function UpcomingBitesSection() {
                   >
                     <button
                       type="button"
-                      onClick={() => openJoinForm(bite)}
-                      aria-pressed={joined}
-                      disabled={joined}
-                      className="flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition-opacity hover:opacity-85 disabled:cursor-default"
+                      onClick={() => openBooking(bite)}
+                      className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition-opacity hover:opacity-85"
                       style={{
-                        backgroundColor: joined
-                          ? COLORS.primaryLight
-                          : COLORS.primary,
-                        color: joined
-                          ? COLORS.primary
-                          : COLORS.textInverse,
+                        backgroundColor: COLORS.primary,
+                        color: COLORS.textInverse,
                       }}
                     >
-                      {joined ? "Joined ✓" : "Join this Bite"}
-                      {!joined && <ArrowRight size={16} />}
+                      Join this Bite
+                      <ArrowRight size={16} />
                     </button>
 
                     <p
                       className="mt-2 text-center text-xs"
                       style={{ color: COLORS.textMuted }}
                     >
-                      Hosted by {bite.host} · Community gathering
+                      Hosted by {bite.host?.fullName || "BYOBite host"}
                     </p>
                   </div>
                 </div>
@@ -471,7 +664,10 @@ export default function UpcomingBitesSection() {
             );
           })}
         </div>
-      ) : (
+      )}
+
+      {/* Empty state */}
+      {!loading && !fetchError && filteredBites.length === 0 && (
         <div
           className="mt-6 rounded-2xl border px-5 py-16 text-center"
           style={{
@@ -555,13 +751,13 @@ export default function UpcomingBitesSection() {
         </Link>
       </div>
 
-      {/* Join Bite popup */}
+      {/* Booking modal */}
       {selectedBite && (
         <div
           className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/60 p-4 backdrop-blur-sm"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) {
-              closeJoinForm();
+              closeBooking();
             }
           }}
         >
@@ -578,8 +774,9 @@ export default function UpcomingBitesSection() {
           >
             <button
               type="button"
-              onClick={closeJoinForm}
-              aria-label="Close join form"
+              onClick={closeBooking}
+              disabled={bookingLoading}
+              aria-label="Close booking"
               className="absolute right-4 top-4 z-10 rounded-full p-2 transition-opacity hover:opacity-70"
               style={{
                 backgroundColor: COLORS.surfaceSecondary,
@@ -588,10 +785,11 @@ export default function UpcomingBitesSection() {
               <X size={18} />
             </button>
 
-            {joinSuccess ? (
-              <div className="px-6 py-10 text-center sm:px-8">
+            {/* Success */}
+            {bookingSuccess ? (
+              <div className="px-6 py-12 text-center sm:px-8">
                 <CheckCircle2
-                  size={52}
+                  size={54}
                   className="mx-auto"
                   color={COLORS.success}
                 />
@@ -600,22 +798,22 @@ export default function UpcomingBitesSection() {
                   id="join-bite-title"
                   className="mt-4 text-2xl font-semibold"
                 >
-                  You're on the list!
+                  You're booked!
                 </h3>
 
                 <p
                   className="mt-3 text-sm leading-6"
                   style={{ color: COLORS.textSecondary }}
                 >
-                  Your interest in{" "}
+                  Your booking for{" "}
                   <strong>{selectedBite.title}</strong> has been
-                  recorded in this demo. You'll receive a confirmation
-                  message on WhatsApp with the gathering details.
+                  confirmed for {guestCount}{" "}
+                  {Number(guestCount) === 1 ? "person" : "people"}.
                 </p>
 
                 <button
                   type="button"
-                  onClick={closeJoinForm}
+                  onClick={closeBooking}
                   className="mt-7 w-full rounded-xl px-4 py-3 text-sm font-semibold"
                   style={{
                     backgroundColor: COLORS.primary,
@@ -627,14 +825,30 @@ export default function UpcomingBitesSection() {
               </div>
             ) : (
               <>
+                {/* Modal header */}
                 <div className="relative h-44 overflow-hidden sm:h-52">
-                  <Image
-                    src={selectedBite.image}
-                    alt={selectedBite.title}
-                    fill
-                    sizes="(max-width: 640px) 100vw, 512px"
-                    className="object-cover"
-                  />
+                  {selectedBite.coverImage ? (
+                    <Image
+                      src={selectedBite.coverImage}
+                      alt={selectedBite.title}
+                      fill
+                      unoptimized
+                      sizes="(max-width: 640px) 100vw, 512px"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <div
+                      className="flex h-full items-center justify-center"
+                      style={{
+                        backgroundColor: COLORS.primaryLight,
+                      }}
+                    >
+                      <Utensils
+                        size={42}
+                        color={COLORS.primary}
+                      />
+                    </div>
+                  )}
 
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
 
@@ -657,8 +871,9 @@ export default function UpcomingBitesSection() {
                 </div>
 
                 <div className="p-5 sm:p-7">
+                  {/* Bite summary */}
                   <div
-                    className="mb-5 grid gap-3 rounded-2xl p-4 text-sm sm:grid-cols-2"
+                    className="grid gap-3 rounded-2xl p-4 text-sm sm:grid-cols-2"
                     style={{
                       backgroundColor: COLORS.surfaceSecondary,
                     }}
@@ -670,8 +885,9 @@ export default function UpcomingBitesSection() {
                         color={COLORS.primary}
                       />
                       <span>
-                        {formatDate(selectedBite.date)} ·{" "}
-                        {selectedBite.time}
+                        {formatDate(selectedBite.startDate)}
+                        {" · "}
+                        {formatTime(selectedBite.startDate)}
                       </span>
                     </div>
 
@@ -681,7 +897,12 @@ export default function UpcomingBitesSection() {
                         className="mt-0.5 shrink-0"
                         color={COLORS.primary}
                       />
-                      <span>{selectedBite.location}</span>
+                      <span>
+                        {selectedBite.venueName
+                          ? `${selectedBite.venueName}, `
+                          : ""}
+                        {selectedBite.city}, {selectedBite.country}
+                      </span>
                     </div>
 
                     <div className="flex items-center gap-2 sm:col-span-2">
@@ -691,153 +912,49 @@ export default function UpcomingBitesSection() {
                         color={COLORS.primary}
                       />
                       <span>
-                        {selectedBite.capacity -
-                          selectedBite.attendees}{" "}
-                        spots available · Hosted by{" "}
-                        {selectedBite.host}
+                        {getRemainingSpots(selectedBite)} spots available
+                        {" · "}Hosted by{" "}
+                        {selectedBite.host?.fullName || "BYOBite host"}
                       </span>
                     </div>
                   </div>
 
-                  <h4 className="text-lg font-semibold">
-                    A little about you
-                  </h4>
+                  <div className="mt-6">
+                    <h4 className="text-lg font-semibold">
+                      Confirm your spot
+                    </h4>
 
-                  <p
-                    className="mt-1 text-sm leading-5"
-                    style={{ color: COLORS.textSecondary }}
-                  >
-                    Share your details with the host so they can
-                    plan for your visit.
-                  </p>
+                    <p
+                      className="mt-1 text-sm leading-5"
+                      style={{ color: COLORS.textSecondary }}
+                    >
+                      Your BYOBite account details will be used
+                      automatically. Just choose how many people
+                      are attending.
+                    </p>
+                  </div>
 
                   <form
-                    onSubmit={handleJoinSubmit}
-                    className="mt-5 space-y-4"
+                    onSubmit={handleBookingSubmit}
+                    className="mt-5 space-y-5"
                   >
-                    <div>
-                      <label
-                        htmlFor="join-name"
-                        className="mb-1.5 block text-sm font-medium"
-                      >
-                        Full name{" "}
-                        <span style={{ color: COLORS.primary }}>*</span>
-                      </label>
-
-                      <input
-                        id="join-name"
-                        name="name"
-                        autoComplete="name"
-                        required
-                        maxLength={100}
-                        value={joinForm.name}
-                        onChange={(event) =>
-                          setJoinForm({
-                            ...joinForm,
-                            name: event.target.value,
-                          })
-                        }
-                        placeholder="Enter your full name"
-                        className="w-full rounded-xl border px-4 py-3 text-sm outline-none focus:ring-2"
-                        style={{
-                          backgroundColor: COLORS.surface,
-                          borderColor: COLORS.border,
-                          color: COLORS.text,
-                        }}
-                      />
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="join-email"
-                        className="mb-1.5 flex items-center gap-2 text-sm font-medium"
-                      >
-                        <Mail size={15} color={COLORS.primary} />
-                        Email address{" "}
-                        <span style={{ color: COLORS.primary }}>*</span>
-                      </label>
-
-                      <input
-                        id="join-email"
-                        name="email"
-                        type="email"
-                        autoComplete="email"
-                        required
-                        maxLength={254}
-                        value={joinForm.email}
-                        onChange={(event) =>
-                          setJoinForm({
-                            ...joinForm,
-                            email: event.target.value,
-                          })
-                        }
-                        placeholder="you@example.com"
-                        className="w-full rounded-xl border px-4 py-3 text-sm outline-none focus:ring-2"
-                        style={{
-                          backgroundColor: COLORS.surface,
-                          borderColor: COLORS.border,
-                          color: COLORS.text,
-                        }}
-                      />
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="join-phone"
-                        className="mb-1.5 flex items-center gap-2 text-sm font-medium"
-                      >
-                        <Phone size={15} color={COLORS.primary} />
-                        Phone number{" "}
-                        <span
-                          className="font-normal"
-                          style={{ color: COLORS.textMuted }}
-                        >
-                          (optional)
-                        </span>
-                      </label>
-
-                      <input
-                        id="join-phone"
-                        name="phone"
-                        type="tel"
-                        autoComplete="tel"
-                        maxLength={30}
-                        value={joinForm.phone}
-                        onChange={(event) =>
-                          setJoinForm({
-                            ...joinForm,
-                            phone: event.target.value,
-                          })
-                        }
-                        placeholder="Your contact number"
-                        className="w-full rounded-xl border px-4 py-3 text-sm outline-none focus:ring-2"
-                        style={{
-                          backgroundColor: COLORS.surface,
-                          borderColor: COLORS.border,
-                          color: COLORS.text,
-                        }}
-                      />
-                    </div>
-
+                    {/* Guest count */}
                     <div>
                       <label
                         htmlFor="join-attendees"
-                        className="mb-1.5 block text-sm font-medium"
+                        className="mb-2 block text-sm font-medium"
                       >
-                        Number of people{" "}
-                        <span style={{ color: COLORS.primary }}>*</span>
+                        Number of people
                       </label>
 
                       <select
                         id="join-attendees"
-                        name="attendees"
-                        value={joinForm.attendees}
+                        name="guestCount"
+                        value={guestCount}
                         onChange={(event) =>
-                          setJoinForm({
-                            ...joinForm,
-                            attendees: event.target.value,
-                          })
+                          setGuestCount(event.target.value)
                         }
+                        disabled={bookingLoading}
                         className="w-full rounded-xl border px-4 py-3 text-sm outline-none focus:ring-2"
                         style={{
                           backgroundColor: COLORS.surface,
@@ -849,8 +966,7 @@ export default function UpcomingBitesSection() {
                           {
                             length: Math.min(
                               4,
-                              selectedBite.capacity -
-                                selectedBite.attendees
+                              getRemainingSpots(selectedBite)
                             ),
                           },
                           (_, index) => index + 1
@@ -865,7 +981,7 @@ export default function UpcomingBitesSection() {
                       </select>
 
                       <p
-                        className="mt-1.5 text-xs"
+                        className="mt-2 text-xs"
                         style={{ color: COLORS.textMuted }}
                       >
                         Includes you. Only reserve spots for people
@@ -873,78 +989,52 @@ export default function UpcomingBitesSection() {
                       </p>
                     </div>
 
-                    <div>
-                      <label
-                        htmlFor="join-message"
-                        className="mb-1.5 flex items-center gap-2 text-sm font-medium"
-                      >
-                        <MessageSquare
-                          size={15}
-                          color={COLORS.primary}
-                        />
-                        Message to the host{" "}
-                        <span
-                          className="font-normal"
-                          style={{ color: COLORS.textMuted }}
-                        >
-                          (optional)
-                        </span>
-                      </label>
-
-                      <textarea
-                        id="join-message"
-                        name="message"
-                        rows={3}
-                        maxLength={500}
-                        value={joinForm.message}
-                        onChange={(event) =>
-                          setJoinForm({
-                            ...joinForm,
-                            message: event.target.value,
-                          })
-                        }
-                        placeholder="Anything you'd like the host to know?"
-                        className="w-full resize-y rounded-xl border px-4 py-3 text-sm outline-none focus:ring-2"
-                        style={{
-                          backgroundColor: COLORS.surface,
-                          borderColor: COLORS.border,
-                          color: COLORS.text,
-                        }}
-                      />
-                    </div>
-
-                    {joinError && (
+                    {/* Booking error */}
+                    {bookingError && (
                       <p
                         role="alert"
-                        className="rounded-xl px-3 py-2 text-sm"
+                        className="rounded-xl px-3 py-3 text-sm"
                         style={{
-                          backgroundColor: COLORS.surfaceSecondary,
-                          color: COLORS.primary,
+                          backgroundColor: COLORS.errorLight,
+                          color: COLORS.error,
                         }}
                       >
-                        {joinError}
+                        {bookingError}
                       </p>
                     )}
 
+                    {/* Submit */}
                     <button
                       type="submit"
-                      className="flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3.5 text-sm font-semibold transition-opacity hover:opacity-90"
+                      disabled={bookingLoading}
+                      className="flex w-full items-center justify-center gap-2 rounded-xl cursor-pointer px-4 py-3.5 text-sm font-semibold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
                       style={{
                         backgroundColor: COLORS.primary,
                         color: COLORS.textInverse,
                       }}
                     >
-                      Confirm &amp; Join · {selectedBite.price}
-                      <ArrowRight size={16} />
+                      {bookingLoading ? (
+                        <>
+                          <Loader2
+                            size={17}
+                            className="animate-spin"
+                          />
+                          Confirming booking...
+                        </>
+                      ) : (
+                        <>
+                          Confirm Booking
+                          <ArrowRight size={16} />
+                        </>
+                      )}
                     </button>
 
                     <p
                       className="text-center text-xs leading-5"
                       style={{ color: COLORS.textMuted }}
                     >
-                      Please respect the host and other attendees.
-                      Your details should only be shared with people
-                      who need them to coordinate this Bite.
+                      By confirming, you agree to respect the host
+                      and other attendees.
                     </p>
                   </form>
                 </div>

@@ -50,7 +50,7 @@ export default function Hero() {
                 className="text-xs font-semibold uppercase tracking-[0.16em]"
                 style={{ color: COLORS.primary }}
               >
-                Your food. Your people. Your rules.
+                Bring People Together.
               </span>
             </div>
 
@@ -60,10 +60,10 @@ export default function Hero() {
             >
               Good food.
               <br />
-              Great company.
+              Great people.
               <br />
               <span style={{ color: COLORS.primary }}>
-                Better together.
+                Real Connections.
               </span>
             </h1>
 
@@ -162,7 +162,7 @@ export default function Hero() {
               />
 
               {/* Image caption */}
-              <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8 lg:p-7 xl:p-10">
+              <div className="absolute inset-x-0 bottom-8 p-6 sm:p-8 lg:p-7 xl:p-10">
                 <span
                   className="inline-flex rounded-full px-3 py-1.5 text-xs font-medium"
                   style={{
@@ -174,10 +174,10 @@ export default function Hero() {
                 </span>
 
                 <p className="mt-3 max-w-md text-2xl font-semibold leading-snug text-white sm:text-3xl xl:text-4xl">
-                  Bring your food. Find your people. Make memories.
+                  Bring your food. Find new people. Make memories.
                 </p>
 
-                <p className="mt-3 max-w-sm text-sm leading-6 text-white/85 sm:text-base">
+                <p className="mt-2 max-w-sm text-sm leading-6 text-white/85 sm:text-base">
                   Good food tastes even better when shared
                   with great company.
                 </p>

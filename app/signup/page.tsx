@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
@@ -13,20 +14,56 @@ import {
   Mail,
   UserRound,
   UtensilsCrossed,
-  CheckCircle2,
+  Phone,
+  Loader2,
 } from "lucide-react";
 
 import { COLORS } from "../../lib/colors";
+import { authApi } from "@/app/api/auth.api";
 
 export default function SignupPage() {
+  const router = useRouter();
+
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+
   const [agreeToTerms, setAgreeToTerms] = useState(false);
   const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const getErrorMessage = (err: unknown): string => {
+    if (err instanceof Error) {
+      return err.message;
+    }
+
+    if (
+      typeof err === "object" &&
+      err !== null &&
+      "message" in err
+    ) {
+      const message = (err as { message: unknown }).message;
+
+      if (Array.isArray(message)) {
+        return message.join(", ");
+      }
+
+      if (typeof message === "string") {
+        return message;
+      }
+    }
+
+    return "Something went wrong. Please try again.";
+  };
+
+  const handleSubmit = async (
+    event: React.FormEvent<HTMLFormElement>
+  ) => {
     event.preventDefault();
     setError("");
 
@@ -40,12 +77,45 @@ export default function SignupPage() {
       return;
     }
 
+    if (!/^\+?[1-9]\d{6,14}$/.test(phone.trim())) {
+      setError("Please enter a valid phone number with country code if needed.");
+      return;
+    }
+
     if (!agreeToTerms) {
       setError("Please agree to the Terms and Privacy Policy.");
       return;
     }
 
-    setError("Signup UI is ready. Authentication is not connected yet.");
+    setIsSubmitting(true);
+
+    try {
+      const response = await authApi.signup({
+        fullName: fullName.trim(),
+        email: email.trim().toLowerCase(),
+        phone: phone.trim(),
+        password,
+      });
+
+     localStorage.setItem("accessToken", response.accessToken);
+localStorage.setItem("refreshToken", response.refreshToken);
+
+localStorage.setItem("userId", response.user.id);
+localStorage.setItem("userName", response.user.fullName);
+localStorage.setItem("userEmail", response.user.email);
+localStorage.setItem("userRole", response.user.role);
+
+router.replace("/explore");
+router.refresh();
+
+      // Redirect after successful registration.
+      router.replace("/login");
+      router.refresh();
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const inputStyle = {
@@ -75,7 +145,6 @@ export default function SignupPage() {
       />
 
       <div className="relative z-10 w-full max-w-md">
-        {/* Signup card */}
         <div
           className="rounded-[2rem] border p-6 shadow-xl sm:p-9"
           style={{
@@ -93,7 +162,7 @@ export default function SignupPage() {
             Back to home
           </Link>
 
-          {/* Heart + brand */}
+          {/* Brand */}
           <div className="mb-5 flex items-center gap-3">
             <div
               className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl"
@@ -162,6 +231,8 @@ export default function SignupPage() {
                   type="text"
                   placeholder="Your full name"
                   autoComplete="name"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
                   required
                   className="w-full rounded-xl border py-3.5 pl-12 pr-4 text-sm outline-none transition focus:ring-2"
                   style={inputStyle}
@@ -192,6 +263,40 @@ export default function SignupPage() {
                   type="email"
                   placeholder="you@example.com"
                   autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  className="w-full rounded-xl border py-3.5 pl-12 pr-4 text-sm outline-none transition focus:ring-2"
+                  style={inputStyle}
+                />
+              </div>
+            </div>
+
+            {/* Phone */}
+            <div>
+              <label
+                htmlFor="phone"
+                className="mb-2 block text-sm font-medium"
+                style={{ color: COLORS.text }}
+              >
+                Phone number
+              </label>
+
+              <div className="relative">
+                <Phone
+                  size={19}
+                  className="absolute left-4 top-1/2 -translate-y-1/2"
+                  style={{ color: COLORS.textMuted }}
+                />
+
+                <input
+                  id="phone"
+                  name="phone"
+                  type="tel"
+                  placeholder="e.g. +919000000013"
+                  autoComplete="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
                   required
                   className="w-full rounded-xl border py-3.5 pl-12 pr-4 text-sm outline-none transition focus:ring-2"
                   style={inputStyle}
@@ -224,7 +329,7 @@ export default function SignupPage() {
                   autoComplete="new-password"
                   minLength={8}
                   value={password}
-                  onChange={(event) => setPassword(event.target.value)}
+                  onChange={(e) => setPassword(e.target.value)}
                   required
                   className="w-full rounded-xl border py-3.5 pl-12 pr-12 text-sm outline-none transition focus:ring-2"
                   style={inputStyle}
@@ -273,7 +378,7 @@ export default function SignupPage() {
                   placeholder="Enter your password again"
                   autoComplete="new-password"
                   value={confirmPassword}
-                  onChange={(event) => setConfirmPassword(event.target.value)}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
                   required
                   className="w-full rounded-xl border py-3.5 pl-12 pr-12 text-sm outline-none transition focus:ring-2"
                   style={inputStyle}
@@ -306,7 +411,7 @@ export default function SignupPage() {
               <input
                 type="checkbox"
                 checked={agreeToTerms}
-                onChange={(event) => setAgreeToTerms(event.target.checked)}
+                onChange={(e) => setAgreeToTerms(e.target.checked)}
                 className="mt-0.5 h-4 w-4 shrink-0 rounded"
                 style={{ accentColor: COLORS.primary }}
               />
@@ -317,7 +422,7 @@ export default function SignupPage() {
               >
                 I agree to the{" "}
                 <Link
-                  href="/terms"
+                  href="/terms-and-conditions"
                   className="font-semibold underline underline-offset-2"
                   style={{ color: COLORS.primary }}
                 >
@@ -325,7 +430,7 @@ export default function SignupPage() {
                 </Link>{" "}
                 and{" "}
                 <Link
-                  href="/privacy"
+                  href="/privacy-policy"
                   className="font-semibold underline underline-offset-2"
                   style={{ color: COLORS.primary }}
                 >
@@ -335,38 +440,41 @@ export default function SignupPage() {
               </span>
             </label>
 
-            {/* Feedback */}
+            {/* Error */}
             {error && (
               <div
-                role="status"
-                className="flex items-start gap-2 rounded-xl p-3 text-sm leading-5"
+                role="alert"
+                className="rounded-xl p-3 text-sm leading-5"
                 style={{
-                  backgroundColor: error.startsWith("Signup UI")
-                    ? COLORS.infoLight
-                    : COLORS.errorLight,
-                  color: error.startsWith("Signup UI")
-                    ? COLORS.info
-                    : COLORS.error,
+                  backgroundColor: COLORS.errorLight,
+                  color: COLORS.error,
                 }}
               >
-                {error.startsWith("Signup UI") && (
-                  <CheckCircle2 size={18} className="mt-0.5 shrink-0" />
-                )}
-                <span>{error}</span>
+                {error}
               </div>
             )}
 
-            {/* Create account */}
+            {/* Submit */}
             <button
               type="submit"
-              className="flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-semibold transition hover:opacity-90"
+              disabled={isSubmitting}
+              className="flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-semibold transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
               style={{
                 backgroundColor: COLORS.primary,
                 color: COLORS.textInverse,
               }}
             >
-              Create account
-              <ArrowRight size={17} />
+              {isSubmitting ? (
+                <>
+                  <Loader2 size={17} className="animate-spin" />
+                  Creating account...
+                </>
+              ) : (
+                <>
+                  Create account
+                  <ArrowRight size={17} />
+                </>
+              )}
             </button>
           </form>
 
@@ -397,7 +505,6 @@ export default function SignupPage() {
           </div>
         </div>
 
-        {/* Footer */}
         <p
           className="mt-6 text-center text-xs"
           style={{ color: COLORS.textMuted }}

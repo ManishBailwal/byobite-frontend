@@ -62,7 +62,7 @@ export default function CallToAction() {
               }}
             >
               <Sparkles size={14} />
-              Bring your own food. Find your people.
+              Bring your own food. Find New people.
             </span>
 
             <h2 className="mt-6 text-3xl font-semibold leading-tight tracking-tight text-white sm:text-4xl lg:text-6xl">

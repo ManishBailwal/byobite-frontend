@@ -1,6 +1,8 @@
 
-const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
+// const API_URL =
+//   process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
+
+const API_URL = "http://localhost:3000";
 
 type ApiOptions = RequestInit & {
   token?: string;
@@ -50,6 +52,26 @@ export function getAccessToken(): string | null {
 export function getCurrentUserId(): string | null {
   return getAuthStorage()?.getItem("userId") ?? null;
 }
+
+
+export function getCurrentUserRole():
+  | "USER"
+  | "ADMIN"
+  | "SUPER_ADMIN"
+  | null {
+  const role = getAuthStorage()?.getItem("userRole");
+
+  if (
+    role === "USER" ||
+    role === "ADMIN" ||
+    role === "SUPER_ADMIN"
+  ) {
+    return role;
+  }
+
+  return null;
+}
+
 
 // Clear authentication data from both storage locations.
 export function clearAuthSession() {

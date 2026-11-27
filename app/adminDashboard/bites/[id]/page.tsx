@@ -913,6 +913,17 @@ setPayments(paymentsResponse);
                   label="Venue"
                   value={bite.venueName || "Not specified"}
                 />
+
+              
+<DetailItem
+  label="Price per Guest"
+  value={
+    bite.price === 0
+      ? "Free"
+      : formatAmount(bite.price, bite.currency || "INR")
+  }
+/>
+
               </div>
 
               <div

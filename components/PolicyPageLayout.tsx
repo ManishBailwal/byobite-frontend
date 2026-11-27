@@ -6,6 +6,7 @@ import {
   ArrowRight,
   FileText,
   ShieldCheck,
+  ShieldAlert,
 } from "lucide-react";
 
 import { COLORS } from "@/lib/colors";
@@ -18,7 +19,7 @@ type PolicySection = {
 };
 
 type PolicyPageLayoutProps = {
-  type: "privacy" | "terms";
+  type: "privacy" | "terms" | "safety";
   title: ReactNode;
   description: string;
   sections: PolicySection[];
@@ -31,7 +32,64 @@ export default function PolicyPageLayout({
   sections,
 }: PolicyPageLayoutProps) {
   const isPrivacy = type === "privacy";
-  const Icon = isPrivacy ? ShieldCheck : FileText;
+  const isSafety = type === "safety";
+
+  const Icon = isPrivacy
+    ? ShieldCheck
+    : isSafety
+      ? ShieldAlert
+      : FileText;
+
+  const badgeText = isPrivacy
+    ? "YOUR PRIVACY MATTERS"
+    : isSafety
+      ? "YOUR SAFETY MATTERS"
+      : "THE GROUND RULES";
+
+  const infoCards = isPrivacy
+    ? [
+        {
+          label: "Clear information",
+          text: "Understand how BYOBite handles your information.",
+        },
+        {
+          label: "People come first",
+          text: "Your privacy and trust matter to us.",
+        },
+        {
+          label: "Questions are welcome",
+          text: "Contact us if anything is unclear.",
+        },
+      ]
+    : isSafety
+      ? [
+          {
+            label: "Safety first",
+            text: "We have zero tolerance for child exploitation.",
+          },
+          {
+            label: "Report concerns",
+            text: "Help us identify and address safety issues.",
+          },
+          {
+            label: "Accountability",
+            text: "We take appropriate action against violations.",
+          },
+        ]
+      : [
+          {
+            label: "Clear expectations",
+            text: "Understand the rules for using BYOBite.",
+          },
+          {
+            label: "People come first",
+            text: "Respect, honesty and accountability.",
+          },
+          {
+            label: "Questions are welcome",
+            text: "Contact us if anything is unclear.",
+          },
+        ];
 
   return (
     <main
@@ -43,11 +101,13 @@ export default function PolicyPageLayout({
     >
       <Header />
 
+      {/* Hero Section */}
       <section className="relative">
         <div
           className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full opacity-40 blur-3xl"
           style={{ backgroundColor: COLORS.accent }}
         />
+
         <div
           className="pointer-events-none absolute -left-28 top-44 size-72 rounded-full opacity-25 blur-3xl"
           style={{ backgroundColor: COLORS.primaryLight }}
@@ -72,7 +132,7 @@ export default function PolicyPageLayout({
             }}
           >
             <Icon size={15} color={COLORS.secondary} />
-            {isPrivacy ? "YOUR PRIVACY MATTERS" : "THE GROUND RULES"}
+            {badgeText}
           </div>
 
           <h1
@@ -98,11 +158,12 @@ export default function PolicyPageLayout({
           >
             <span>BYOBite</span>
             <span aria-hidden="true">•</span>
-            <span>Last updated: 29 October 2026</span>
+            <span>Last updated: 27 November 2026</span>
           </div>
         </div>
       </section>
 
+      {/* Information Cards */}
       <section
         className="border-y"
         style={{
@@ -111,20 +172,7 @@ export default function PolicyPageLayout({
         }}
       >
         <div className="mx-auto grid w-full max-w-[1200px] gap-3 px-5 py-6 sm:grid-cols-2 sm:px-8 lg:grid-cols-3 lg:px-12">
-          {[
-            {
-              label: "Clear information",
-              text: "Understand how BYOBite works.",
-            },
-            {
-              label: "People come first",
-              text: "Respect, honesty and accountability.",
-            },
-            {
-              label: "Questions are welcome",
-              text: "Contact us if anything is unclear.",
-            },
-          ].map((item) => (
+          {infoCards.map((item) => (
             <div
               key={item.label}
               className="rounded-2xl border p-4 sm:p-5"
@@ -139,6 +187,7 @@ export default function PolicyPageLayout({
               >
                 {item.label}
               </h2>
+
               <p
                 className="mt-2 text-sm leading-6"
                 style={{ color: COLORS.textSecondary }}
@@ -150,8 +199,10 @@ export default function PolicyPageLayout({
         </div>
       </section>
 
+      {/* Policy Content */}
       <section className="mx-auto w-full max-w-[1200px] px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
         <div className="grid gap-10 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-16">
+          {/* Sidebar */}
           <aside className="lg:sticky lg:top-28 lg:self-start">
             <p
               className="text-xs font-bold tracking-[0.18em]"
@@ -185,14 +236,20 @@ export default function PolicyPageLayout({
                 className="text-sm font-semibold"
                 style={{ color: COLORS.primary }}
               >
-                Need clarification?
+                {isSafety
+                  ? "Report a concern"
+                  : "Need clarification?"}
               </p>
+
               <p
                 className="mt-2 text-sm leading-6"
                 style={{ color: COLORS.textSecondary }}
               >
-                We are happy to help with questions about this policy.
+                {isSafety
+                  ? "Contact our team if you have a child safety concern."
+                  : "We are happy to help with questions about this policy."}
               </p>
+
               <a
                 href="mailto:hello@bringyourownbite.com"
                 className="mt-4 inline-flex items-center gap-2 text-sm font-semibold"
@@ -203,6 +260,7 @@ export default function PolicyPageLayout({
             </div>
           </aside>
 
+          {/* Main Sections */}
           <div className="min-w-0 space-y-5">
             {sections.map((section, index) => (
               <section
@@ -229,6 +287,7 @@ export default function PolicyPageLayout({
                     >
                       {section.title}
                     </h2>
+
                     <div
                       className="policy-content mt-4 space-y-4 text-sm leading-7 sm:text-base"
                       style={{ color: COLORS.textSecondary }}
@@ -240,6 +299,7 @@ export default function PolicyPageLayout({
               </section>
             ))}
 
+            {/* Bottom CTA */}
             <div
               className="rounded-2xl p-6 sm:p-8"
               style={{
@@ -248,12 +308,17 @@ export default function PolicyPageLayout({
               }}
             >
               <h2 className="text-xl font-semibold">
-                Good things start with a conversation.
+                {isSafety
+                  ? "A safer community starts with everyone."
+                  : "Good things start with a conversation."}
               </h2>
+
               <p className="mt-2 text-sm leading-7 opacity-85">
-                If you have questions about BYOBite or these terms, get in
-                touch with our team.
+                {isSafety
+                  ? "Help us make BYOBite a safe, respectful and welcoming community."
+                  : "If you have questions about BYOBite or this policy, get in touch with our team."}
               </p>
+
               <Link
                 href="/contact"
                 className="mt-5 inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition hover:-translate-y-0.5"

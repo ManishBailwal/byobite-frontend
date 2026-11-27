@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -17,7 +18,8 @@ import {
   AlertCircle,
   CheckCircle2,
   X,
-  Plus, 
+  Plus,
+  Trash2,
 } from "lucide-react";
 
 import { useRouter } from "next/navigation";
@@ -28,6 +30,9 @@ import {
   type BiteRecord,
   type BiteStatus,
 } from "@/app/api/bites.api";
+import {
+  getCurrentUserRole,
+} from "@/app/api/client";
 
 // ==============================
 // Types
@@ -169,8 +174,8 @@ function StatusBadge({ status }: { status: BiteStatus }) {
 // ==============================
 
 export default function AdminBitesPage() {
+  const router = useRouter();
 
-    const router = useRouter();
   const [bites, setBites] = useState<BiteRecord[]>([]);
   const [stats, setStats] = useState<BiteStats | null>(null);
 
@@ -188,11 +193,21 @@ export default function AdminBitesPage() {
   const [refreshing, setRefreshing] = useState(false);
 
   const [error, setError] = useState("");
+  const [deletingBiteId, setDeletingBiteId] = useState<string | null>(
+    null,
+  );
 
   const [toast, setToast] = useState<{
     type: "success" | "error";
     message: string;
   } | null>(null);
+
+  // ==============================
+  // User Role
+  // ==============================
+
+  const currentUserRole = getCurrentUserRole();
+  const isSuperAdmin = currentUserRole === "SUPER_ADMIN";
 
   // ==============================
   // Fetch Bites
@@ -282,6 +297,60 @@ export default function AdminBitesPage() {
   };
 
   // ==============================
+  // Delete Bite - Super Admin
+  // ==============================
+
+  const handleDeleteBite = async (bite: BiteRecord) => {
+    if (!isSuperAdmin) {
+      setToast({
+        type: "error",
+        message: "Only Super Admin can delete a Bite.",
+      });
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `Are you sure you want to delete "${bite.title}"? This Bite will no longer be publicly available.`,
+    );
+
+    if (!confirmed) return;
+
+    const token = getAuthToken();
+
+    if (!token) {
+      setToast({
+        type: "error",
+        message: "Your session has expired. Please log in again.",
+      });
+      return;
+    }
+
+    try {
+      setDeletingBiteId(bite.id);
+
+      // API signature: delete(biteId, token)
+      await bitesApi.delete(bite.id, token);
+
+      setToast({
+        type: "success",
+        message: "Bite deleted successfully.",
+      });
+
+      await fetchBites(page, search, statusFilter);
+    } catch (err) {
+      setToast({
+        type: "error",
+        message:
+          err instanceof Error
+            ? err.message
+            : "Unable to delete Bite. Please try again.",
+      });
+    } finally {
+      setDeletingBiteId(null);
+    }
+  };
+
+  // ==============================
   // Status Filters
   // ==============================
 
@@ -338,7 +407,6 @@ export default function AdminBitesPage() {
 
   return (
     <div className="space-y-6">
-
       {/* Toast */}
       {toast && (
         <div
@@ -382,69 +450,71 @@ export default function AdminBitesPage() {
       )}
 
       {/* Page Heading */}
-     <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-  <div>
-    <div className="flex flex-wrap items-center gap-2">
-      <h2
-        className="text-xl font-semibold sm:text-2xl"
-        style={{ color: COLORS.text }}
-      >
-        Bites Management
-      </h2>
+      <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <h2
+              className="text-xl font-semibold sm:text-2xl"
+              style={{ color: COLORS.text }}
+            >
+              Bites Management
+            </h2>
 
-      <span
-        className="rounded-full px-2.5 py-1 text-[10px] font-semibold"
-        style={{
-          backgroundColor: COLORS.primaryLight,
-          color: COLORS.primary,
-        }}
-      >
-        Platform Management
-      </span>
-    </div>
+            <span
+              className="rounded-full px-2.5 py-1 text-[10px] font-semibold"
+              style={{
+                backgroundColor: COLORS.primaryLight,
+                color: COLORS.primary,
+              }}
+            >
+              Platform Management
+            </span>
+          </div>
 
-    <p
-      className="mt-1 text-sm"
-      style={{ color: COLORS.textSecondary }}
-    >
-      Monitor and manage all gatherings hosted on BYOBite.
-    </p>
-  </div>
+          <p
+            className="mt-1 text-sm"
+            style={{ color: COLORS.textSecondary }}
+          >
+            Monitor and manage all gatherings hosted on BYOBite.
+          </p>
+        </div>
 
-  {/* Action buttons */}
-  <div className="flex items-center gap-3">
-    <button
-      type="button"
-      onClick={() => router.push("/adminDashboard/bites/create-bite")}
-      className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition hover:opacity-85"
-      style={{
-        backgroundColor: COLORS.primary,
-        color: COLORS.textInverse,
-      }}
-    >
-      <Plus size={16} />
-      Create Bite
-    </button>
+        {/* Action buttons */}
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() =>
+              router.push("/adminDashboard/bites/create-bite")
+            }
+            className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition hover:opacity-85"
+            style={{
+              backgroundColor: COLORS.primary,
+              color: COLORS.textInverse,
+            }}
+          >
+            <Plus size={16} />
+            Create Bite
+          </button>
 
-    <button
-      type="button"
-      onClick={handleRefresh}
-      disabled={refreshing || loading}
-      className="inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition hover:opacity-80 disabled:opacity-60"
-      style={{
-        backgroundColor: COLORS.surface,
-        borderColor: COLORS.border,
-        color: COLORS.text,
-      }}
-    >
-      <RefreshCw
-        size={16}
-        className={refreshing ? "animate-spin" : ""}
-      />
-      Refresh
-    </button>
-  </div>
-</section>
+          <button
+            type="button"
+            onClick={handleRefresh}
+            disabled={refreshing || loading}
+            className="inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition hover:opacity-80 disabled:opacity-60"
+            style={{
+              backgroundColor: COLORS.surface,
+              borderColor: COLORS.border,
+              color: COLORS.text,
+            }}
+          >
+            <RefreshCw
+              size={16}
+              className={refreshing ? "animate-spin" : ""}
+            />
+            Refresh
+          </button>
+        </div>
+      </section>
 
       {/* Error */}
       {error && (
@@ -869,25 +939,24 @@ export default function AdminBitesPage() {
                           style={{ color: COLORS.textSecondary }}
                         >
                           <CalendarDays size={14} />
-
                           {formatDate(bite.startDate)}
                         </div>
                       </td>
 
-                     {/* Capacity */}
-<td className="px-5 py-4">
-  <div className="flex items-center gap-2 text-xs">
-    <Users size={14} color={COLORS.textMuted} />
+                      {/* Capacity */}
+                      <td className="px-5 py-4">
+                        <div className="flex items-center gap-2 text-xs">
+                          <Users size={14} color={COLORS.textMuted} />
 
-    <span style={{ color: COLORS.text }}>
-      {formatNumber(bite._count?.bookings ?? 0)}
-    </span>
+                          <span style={{ color: COLORS.text }}>
+                            {formatNumber(bite._count?.bookings ?? 0)}
+                          </span>
 
-    <span style={{ color: COLORS.textMuted }}>
-      / {formatNumber(bite.maxParticipants)}
-    </span>
-  </div>
-</td>
+                          <span style={{ color: COLORS.textMuted }}>
+                            / {formatNumber(bite.maxParticipants)}
+                          </span>
+                        </div>
+                      </td>
 
                       {/* Status */}
                       <td className="px-5 py-4">
@@ -896,15 +965,39 @@ export default function AdminBitesPage() {
 
                       {/* Action */}
                       <td className="px-5 py-4">
-                        <Link
-                          href={`/adminDashboard/bites/${bite.id}`}
-                          title="View bite details"
-                          aria-label={`View ${bite.title}`}
-                          className="inline-flex h-9 w-9 items-center justify-center rounded-lg transition hover:bg-black/5"
-                          style={{ color: COLORS.primary }}
-                        >
-                          <Eye size={17} />
-                        </Link>
+                        <div className="flex items-center gap-1">
+                          <Link
+                            href={`/adminDashboard/bites/${bite.id}`}
+                            title="View bite details"
+                            aria-label={`View ${bite.title}`}
+                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg transition hover:bg-black/5"
+                            style={{ color: COLORS.primary }}
+                          >
+                            <Eye size={17} />
+                          </Link>
+
+                          {/* Delete is visible only to SUPER_ADMIN */}
+                          {isSuperAdmin && (
+                            <button
+                              type="button"
+                              title="Delete bite"
+                              aria-label={`Delete ${bite.title}`}
+                              disabled={deletingBiteId === bite.id}
+                              onClick={() => handleDeleteBite(bite)}
+                              className="inline-flex h-9 w-9 items-center justify-center cursor-pointer rounded-lg transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                              style={{ color: "#DC2626" }}
+                            >
+                              {deletingBiteId === bite.id ? (
+                                <RefreshCw
+                                  size={16}
+                                  className="animate-spin"
+                                />
+                              ) : (
+                                <Trash2 size={17} />
+                              )}
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))}

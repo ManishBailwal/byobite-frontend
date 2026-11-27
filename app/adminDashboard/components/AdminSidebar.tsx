@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -13,18 +13,36 @@ import {
   Heart,
   X,
   LogOut,
+  FileText,
+  Activity,
+  type LucideIcon,
 } from "lucide-react";
 
 import { COLORS } from "../../../lib/colors";
 import { authApi } from "@/app/api/auth.api";
-import { clearAuthSession } from "@/app/api/client";
+import {
+  clearAuthSession,
+  getCurrentUserRole,
+} from "@/app/api/client";
 
 interface AdminSidebarProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
-const navigation = [
+type NavigationItem = {
+  name: string;
+  href: string;
+  icon: LucideIcon;
+  superAdminOnly?: boolean;
+};
+
+type NavigationSection = {
+  label: string;
+  items: NavigationItem[];
+};
+
+const navigation: NavigationSection[] = [
   {
     label: "Overview",
     items: [
@@ -56,6 +74,23 @@ const navigation = [
     ],
   },
   {
+    label: "Monitoring",
+    items: [
+      {
+        name: "System Logs",
+        href: "/adminDashboard/system-logs",
+        icon: FileText,
+        superAdminOnly: true,
+      },
+      {
+        name: "User Activity Logs",
+        href: "/adminDashboard/user-activity-logs",
+        icon: Activity,
+        superAdminOnly: true,
+      },
+    ],
+  },
+  {
     label: "Preferences",
     items: [
       {
@@ -75,6 +110,14 @@ export default function AdminSidebar({
   const router = useRouter();
 
   const [loggingOut, setLoggingOut] = useState(false);
+  const [userRole, setUserRole] = useState<
+    "USER" | "ADMIN" | "SUPER_ADMIN" | null
+  >(null);
+
+  // Read role after component mounts to avoid hydration mismatch.
+  useEffect(() => {
+    setUserRole(getCurrentUserRole());
+  }, []);
 
   // ==============================
   // Logout Handler
@@ -152,16 +195,12 @@ export default function AdminSidebar({
             </div>
 
             <div>
-             
-
-
-  <p
-    className="text-lg font-bold tracking-tight"
-    style={{ color: COLORS.primary }}
-  >
-    BYOBite
-  </p>
-
+              <p
+                className="text-lg font-bold tracking-tight"
+                style={{ color: COLORS.primary }}
+              >
+                BYOBite
+              </p>
 
               <p
                 className="text-[10px] font-semibold uppercase tracking-[0.16em]"
@@ -184,64 +223,74 @@ export default function AdminSidebar({
 
         {/* Navigation */}
         <nav className="shrink-0 space-y-8 overflow-y-auto px-4 py-7">
-          {navigation.map((section) => (
-            <div key={section.label}>
-              <p
-                className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.16em]"
-                style={{ color: COLORS.textMuted }}
-              >
-                {section.label}
-              </p>
+          {navigation.map((section) => {
+            const visibleItems = section.items.filter(
+              (item) =>
+                !item.superAdminOnly ||
+                userRole === "SUPER_ADMIN"
+            );
 
-              <div className="space-y-1">
-                {section.items.map((item) => {
-                  const Icon = item.icon;
+            if (visibleItems.length === 0) return null;
 
-                  const isActive =
-                    item.href === "/adminDashboard"
-                      ? pathname === item.href
-                      : pathname === item.href ||
-                        pathname.startsWith(`${item.href}/`);
+            return (
+              <div key={section.label}>
+                <p
+                  className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.16em]"
+                  style={{ color: COLORS.textMuted }}
+                >
+                  {section.label}
+                </p>
 
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={onClose}
-                      className="group flex items-center gap-3 rounded-xl px-3.5 py-3 text-[13px] font-medium transition-all"
-                      style={{
-                        backgroundColor: isActive
-                          ? COLORS.primaryLight
-                          : "transparent",
-                        color: isActive
-                          ? COLORS.primary
-                          : COLORS.textSecondary,
-                      }}
-                    >
-                      <Icon
-                        size={19}
-                        strokeWidth={isActive ? 2.3 : 1.8}
-                      />
+                <div className="space-y-1">
+                  {visibleItems.map((item) => {
+                    const Icon = item.icon;
 
-                      <span>{item.name}</span>
+                    const isActive =
+                      item.href === "/adminDashboard"
+                        ? pathname === item.href
+                        : pathname === item.href ||
+                          pathname.startsWith(`${item.href}/`);
 
-                      {isActive && (
-                        <span
-                          className="ml-auto h-1.5 w-1.5 rounded-full"
-                          style={{
-                            backgroundColor: COLORS.primary,
-                          }}
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={onClose}
+                        className="group flex items-center gap-3 rounded-xl px-3.5 py-3 text-[13px] font-medium transition-all"
+                        style={{
+                          backgroundColor: isActive
+                            ? COLORS.primaryLight
+                            : "transparent",
+                          color: isActive
+                            ? COLORS.primary
+                            : COLORS.textSecondary,
+                        }}
+                      >
+                        <Icon
+                          size={19}
+                          strokeWidth={isActive ? 2.3 : 1.8}
                         />
-                      )}
-                    </Link>
-                  );
-                })}
+
+                        <span>{item.name}</span>
+
+                        {isActive && (
+                          <span
+                            className="ml-auto h-1.5 w-1.5 rounded-full"
+                            style={{
+                              backgroundColor: COLORS.primary,
+                            }}
+                          />
+                        )}
+                      </Link>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </nav>
 
-        {/* Sidebar Footer - Immediately after navigation */}
+        {/* Sidebar Footer */}
         <div className="shrink-0 px-4 pb-4">
           {/* Admin Portal Card */}
           <div
@@ -282,7 +331,7 @@ export default function AdminSidebar({
             type="button"
             onClick={handleLogout}
             disabled={loggingOut}
-            className="mt-3 flex w-full items-center gap-3 rounded-xl px-3 py-3 cursor-pointer text-sm font-medium transition-all hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
+            className="mt-3 flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-all hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
             style={{ color: COLORS.error }}
           >
             <LogOut size={18} />

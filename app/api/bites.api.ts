@@ -78,6 +78,12 @@ export interface BiteRecord {
   endDate: string;
 
   maxParticipants: number;
+
+  // Price per guest in the smallest currency unit.
+  // Example: ₹499 = 49900 paise.
+  price: number;
+  currency: string;
+
   status: BiteStatus;
 
   coverImage?: string | null;
@@ -119,6 +125,10 @@ export interface CreateBitePayload {
   endDate: string;
 
   maxParticipants: number;
+
+  // Price per guest in the smallest currency unit.
+  // 0 means the Bite is free.
+  price: number;
 
   coverImage?: string;
   requirements?: string;
@@ -393,6 +403,20 @@ export const bitesApi = {
       token,
     ),
 
+
+    // Delete Bite (Super Admin only)
+delete: (
+  biteId: string,
+  token: string,
+) =>
+  api.delete<{
+    success: boolean;
+    message: string;
+    biteId: string;
+  }>(
+    `/admin/bites/${biteId}`,
+    token,
+  ),
   // Get Bite participants
   getParticipants: (
     biteId: string,

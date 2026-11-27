@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
@@ -49,6 +50,18 @@ const countries = [
   { name: "Germany", code: "DE" },
 ];
 
+const currencyByCountry: Record<
+  string,
+  { code: string; symbol: string }
+> = {
+  IN: { code: "INR", symbol: "₹" },
+  US: { code: "USD", symbol: "$" },
+  GB: { code: "GBP", symbol: "£" },
+  CA: { code: "CAD", symbol: "C$" },
+  AU: { code: "AUD", symbol: "A$" },
+  DE: { code: "EUR", symbol: "€" },
+};
+
 function getErrorMessage(error: unknown) {
   if (error instanceof Error) {
     return error.message;
@@ -65,15 +78,24 @@ export default function CreateBiteForm({
   const [category, setCategory] = useState("BRUNCH");
   const [coverImage, setCoverImage] = useState("");
   const [country, setCountry] = useState("India");
-
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [price, setPrice] = useState("0");
+  const [minStartDate, setMinStartDate] = useState("");
+
+  const selectedCountry = countries.find(
+    (item) => item.name === country,
+  );
+
+  const currency = selectedCountry
+    ? currencyByCountry[selectedCountry.code]
+    : currencyByCountry.IN;
+
+  const isAdmin = mode === "admin";
 
   // Set the minimum start date after the component mounts.
   // This avoids using new Date() during server prerendering.
-  const [minStartDate, setMinStartDate] = useState("");
-
   useEffect(() => {
     const now = new Date();
 
@@ -86,122 +108,132 @@ export default function CreateBiteForm({
     setMinStartDate(localDateTime);
   }, []);
 
-  const isAdmin = mode === "admin";
+  const handleSubmit = async (
+    event: FormEvent<HTMLFormElement>,
+  ) => {
+    event.preventDefault();
 
- const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-  event.preventDefault();
+    setError("");
+    setSuccess("");
 
-  console.log("[Create Bite] 1. Submit handler triggered");
+    const token = getAccessToken();
 
-  setError("");
-  setSuccess("");
+    if (!token) {
+      alert("Please log in or create an account to host a Bite.");
+      router.push("/login?redirect=/host-a-bite");
+      return;
+    }
 
-  const token = getAccessToken();
+    const formData = new FormData(event.currentTarget);
 
-  console.log("[Create Bite] 2. Token available:", !!token);
-  console.log("[Create Bite] 3. Mode:", mode);
+    const title = String(formData.get("title") || "").trim();
+    const description = String(
+      formData.get("description") || "",
+    ).trim();
+    const city = String(formData.get("city") || "").trim();
 
-  if (!token) {
-  alert("Please log in or create an account to host a Bite.");
-  console.error("[Create Bite] No authentication token found");
-  router.push("/login?redirect=/host-a-bite");
-  return;
-}
+    const startDate = String(formData.get("startDate") || "");
+    const endDate = String(formData.get("endDate") || "");
 
-  const formData = new FormData(event.currentTarget);
-
-  const title = String(formData.get("title") || "").trim();
-  const description = String(
-    formData.get("description") || "",
-  ).trim();
-  const city = String(formData.get("city") || "").trim();
-
-  const startDate = String(formData.get("startDate") || "");
-  const endDate = String(formData.get("endDate") || "");
-
-  const maxParticipants = Number(
-    formData.get("maxParticipants"),
-  );
-
-  if (title.length < 3) {
-    setError("Bite title must contain at least 3 characters.");
-    return;
-  }
-
-  if (!description || !city) {
-    setError("Please complete all required fields.");
-    return;
-  }
-
-  if (!startDate || !endDate) {
-    setError("Please select the start and end dates.");
-    return;
-  }
-
-  if (new Date(endDate) <= new Date(startDate)) {
-    setError("End date must be after the start date.");
-    return;
-  }
-
-  if (!Number.isInteger(maxParticipants) || maxParticipants < 1) {
-    setError("Maximum participants must be at least 1.");
-    return;
-  }
-
-  const selectedCountry = countries.find(
-    (item) => item.name === country,
-  );
-
-  if (!selectedCountry) {
-    setError("Please select a valid country.");
-    return;
-  }
-
-  const payload: CreateBitePayload = {
-    title,
-    description,
-    category,
-    country: selectedCountry.name,
-    countryCode: selectedCountry.code,
-    city,
-    venueName:
-      String(formData.get("venueName") || "").trim() || undefined,
-    address:
-      String(formData.get("address") || "").trim() || undefined,
-    startDate: new Date(startDate).toISOString(),
-    endDate: new Date(endDate).toISOString(),
-    maxParticipants,
-    coverImage: coverImage.trim() || undefined,
-    requirements:
-      String(formData.get("requirements") || "").trim() ||
-      undefined,
-  };
-
-  console.log("[Create Bite] 4. Payload:", payload);
-
-  try {
-    setLoading(true);
-
-    console.log("[Create Bite] 5. Sending API request...");
-
-    const response = isAdmin
-      ? await bitesApi.create(payload, token)
-      : await publicBitesApi.create(payload, token);
-
-    console.log("[Create Bite] 6. API success:", response);
-
-  alert("🎉 Your Bite has been created successfully!");
-
-    router.push(
-      isAdmin ? "/adminDashboard/bites" : "/join-a-bite",
+    const maxParticipants = Number(
+      formData.get("maxParticipants"),
     );
-  } catch (err) {
-    console.error("[Create Bite] API error:", err);
-    setError(getErrorMessage(err));
-  } finally {
-    setLoading(false);
-  }
-};
+
+    // Price is entered in major currency units and sent in minor units.
+    const priceValue = String(
+      formData.get("price") || "0",
+    ).trim();
+    const priceAmount = Number(priceValue);
+
+    if (
+      !Number.isFinite(priceAmount) ||
+      priceAmount < 0 ||
+      !Number.isInteger(priceAmount * 100)
+    ) {
+      setError(
+        "Please enter a valid price with up to 2 decimal places.",
+      );
+      return;
+    }
+
+    if (title.length < 3) {
+      setError("Bite title must contain at least 3 characters.");
+      return;
+    }
+
+    if (!description || !city) {
+      setError("Please complete all required fields.");
+      return;
+    }
+
+    if (!startDate || !endDate) {
+      setError("Please select the start and end dates.");
+      return;
+    }
+
+    if (new Date(endDate) <= new Date(startDate)) {
+      setError("End date must be after the start date.");
+      return;
+    }
+
+    if (
+      !Number.isInteger(maxParticipants) ||
+      maxParticipants < 1
+    ) {
+      setError("Maximum participants must be at least 1.");
+      return;
+    }
+
+    if (!selectedCountry) {
+      setError("Please select a valid country.");
+      return;
+    }
+
+    const payload: CreateBitePayload = {
+      title,
+      description,
+      category,
+      country: selectedCountry.name,
+      countryCode: selectedCountry.code,
+      city,
+      venueName:
+        String(formData.get("venueName") || "").trim() ||
+        undefined,
+      address:
+        String(formData.get("address") || "").trim() ||
+        undefined,
+      startDate: new Date(startDate).toISOString(),
+      endDate: new Date(endDate).toISOString(),
+      maxParticipants,
+      price: Math.round(priceAmount * 100),
+      coverImage: coverImage.trim() || undefined,
+      requirements:
+        String(formData.get("requirements") || "").trim() ||
+        undefined,
+    };
+
+    try {
+      setLoading(true);
+
+      const response = isAdmin
+        ? await bitesApi.create(payload, token)
+        : await publicBitesApi.create(payload, token);
+
+      console.log("[Create Bite] API success:", response);
+
+      setSuccess("Your Bite has been created successfully!");
+      alert("🎉 Your Bite has been created successfully!");
+
+      router.push(
+        isAdmin ? "/adminDashboard/bites" : "/join-a-bite",
+      );
+    } catch (err) {
+      console.error("[Create Bite] API error:", err);
+      setError(getErrorMessage(err));
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <main className="min-h-screen bg-[#faf9f6] text-[#25251f]">
@@ -386,8 +418,8 @@ export default function CreateBiteForm({
                     <input
                       type="url"
                       value={coverImage}
-                      onChange={(e) =>
-                        setCoverImage(e.target.value)
+                      onChange={(event) =>
+                        setCoverImage(event.target.value)
                       }
                       placeholder="https://example.com/image.jpg"
                       className="mt-5 w-full max-w-md rounded-xl border border-[#e8e7e1] bg-white px-4 py-3 text-sm outline-none focus:border-[#64866a]"
@@ -540,6 +572,39 @@ export default function CreateBiteForm({
                       className="w-full rounded-xl border border-[#e8e7e1] bg-[#fdfdfb] py-3 pl-11 pr-4 text-sm outline-none focus:border-[#64866a]"
                     />
                   </div>
+                </div>
+
+                {/* Price per guest */}
+                <div className="sm:col-span-2">
+                  <label className="mb-2 block text-sm font-semibold">
+                    Price per guest{" "}
+                    <span className="text-red-500">*</span>
+                  </label>
+
+                  <div className="relative">
+                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#64866a]">
+                      {currency.symbol}
+                    </span>
+
+                    <input
+                      required
+                      name="price"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value={price}
+                      onChange={(event) =>
+                        setPrice(event.target.value)
+                      }
+                      placeholder="0.00"
+                      className="w-full rounded-xl border border-[#e8e7e1] bg-[#fdfdfb] py-3 pl-11 pr-4 text-sm outline-none focus:border-[#64866a]"
+                    />
+                  </div>
+
+                  <p className="mt-2 text-xs text-[#898980]">
+                    Enter 0 for a free Bite. Otherwise, guests pay
+                    this amount per person in {currency.code}.
+                  </p>
                 </div>
               </div>
             </section>

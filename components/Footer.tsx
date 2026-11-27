@@ -292,6 +292,14 @@ export default function Footer() {
               Terms of service
             </Link>
 
+             <Link
+              href="/child-safety"
+              className="transition-colors hover:underline"
+              style={{ color: COLORS.textSecondary }}
+            >
+              Child Safety Standards
+            </Link>
+
             <Link
               href="/pricing"
               className="transition-colors hover:underline"

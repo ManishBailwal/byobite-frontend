@@ -237,52 +237,6 @@ export default function AdminDashboardPage() {
   return (
     <div className="space-y-8">
 
-      {/* Page Heading */}
-      <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <div className="flex items-center gap-2">
-            <h2
-              className="text-xl font-semibold sm:text-2xl"
-              style={{ color: COLORS.text }}
-            >
-              Platform Overview
-            </h2>
-
-            <span
-              className="rounded-full px-2.5 py-1 text-[10px] font-semibold"
-              style={{
-                backgroundColor: COLORS.successLight,
-                color: COLORS.success,
-              }}
-            >
-              Live Data
-            </span>
-          </div>
-
-          <p className="mt-1 text-sm" style={{ color: COLORS.textSecondary }}>
-            Monitor your BYOBite platform activity and performance.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => fetchDashboard(true)}
-          disabled={refreshing}
-          className="inline-flex items-center justify-center gap-2 self-start rounded-xl border px-4 py-2.5 text-sm font-medium transition hover:bg-white disabled:opacity-60 sm:self-auto"
-          style={{
-            backgroundColor: COLORS.surface,
-            borderColor: COLORS.border,
-            color: COLORS.text,
-          }}
-        >
-          <RefreshCw
-            size={16}
-            className={refreshing ? "animate-spin" : ""}
-          />
-          {refreshing ? "Refreshing..." : "Refresh"}
-        </button>
-      </section>
-
       {/* Refresh Error */}
       {error && (
         <div

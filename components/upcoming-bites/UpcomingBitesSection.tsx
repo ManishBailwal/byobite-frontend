@@ -15,12 +15,14 @@ import {
   Users,
   Utensils,
   X,
+   Wallet
 } from "lucide-react";
 
 import {
   publicBitesApi,
   type BiteRecord,
 } from "@/app/api/bites.api";
+import { paymentsApi } from "@/app/api/payments.api";
 
 import { COLORS } from "@/lib/colors";
 import BiteSearchBar from "./BiteSearchBar";
@@ -270,73 +272,164 @@ export default function UpcomingBitesSection() {
   // CONFIRM BOOKING
   // =====================================================
 
-  async function handleBookingSubmit(
-    event: React.FormEvent<HTMLFormElement>
+ 
+
+async function handleBookingSubmit(
+  event: React.FormEvent<HTMLFormElement>
+) {
+  event.preventDefault();
+
+  if (!selectedBite) return;
+
+  // 1. Check authentication
+  const token = getAuthToken();
+
+  if (!token) {
+    router.push("/login");
+    return;
+  }
+
+  // 2. Validate attendee count
+  const count = Number(guestCount);
+  const remaining = getRemainingSpots(selectedBite);
+
+  if (
+    !Number.isInteger(count) ||
+    count < 1 ||
+    count > remaining
   ) {
-    event.preventDefault();
+    setBookingError(
+      "Please select a valid number of available spots."
+    );
+    return;
+  }
 
-    if (!selectedBite) return;
+  try {
+    setBookingLoading(true);
+    setBookingError("");
 
-    const token = getAuthToken();
+    // 3. Create booking or payment order through backend
+    const order = await paymentsApi.createPaymentOrder(
+      {
+        biteId: selectedBite.id,
+        guestCount: count,
+      },
+      token
+    );
 
-    if (!token) {
-      router.push("/login");
-      return;
-    }
-
-    const count = Number(guestCount);
-    const remaining = getRemainingSpots(selectedBite);
-
-    if (
-      !Number.isInteger(count) ||
-      count < 1 ||
-      count > remaining
-    ) {
-      setBookingError(
-        "Please select a valid number of available spots."
-      );
-      return;
-    }
-
-    try {
-      setBookingLoading(true);
-      setBookingError("");
-
-      await publicBitesApi.book(
-        selectedBite.id,
-        count,
-        token
-      );
-
+    // 4. FREE BOOKING — skip Razorpay
+    if (order.paymentRequired === false) {
       setBookingSuccess(true);
 
-      // Refresh the public list so the latest availability is shown.
-      const response = await publicBitesApi.getAll({
-        page: 1,
-        limit: 100,
-        status: "PUBLISHED",
-        sortBy: "startDate",
-        sortOrder: "asc",
-      });
+      // Refresh Bites to update available spots
+      try {
+        const response = await publicBitesApi.getAll({
+          page: 1,
+          limit: 100,
+          status: "PUBLISHED",
+          sortBy: "startDate",
+          sortOrder: "asc",
+        });
 
-      setBites(
-        response.data.filter(
-          (bite) =>
-            bite.isPublic &&
-            bite.status === "PUBLISHED" &&
-            new Date(bite.endDate).getTime() > Date.now()
-        )
-      );
-    } catch (error) {
-      setBookingError(
-        error instanceof Error
-          ? error.message
-          : "Unable to complete your booking. Please try again."
-      );
-    } finally {
+        setBites(
+          response.data.filter(
+            (bite) =>
+              bite.isPublic &&
+              bite.status === "PUBLISHED" &&
+              new Date(bite.endDate).getTime() > Date.now()
+          )
+        );
+      } catch (refreshError) {
+        console.error(
+          "Unable to refresh Bites:",
+          refreshError
+        );
+      }
+
       setBookingLoading(false);
+      return;
     }
+
+    // 5. PAID BOOKING — open Razorpay Checkout
+    await paymentsApi.openCheckout({
+      order: order.order,
+      key: order.keyId,
+      customer: order.customer,
+      description: `Join ${selectedBite.title}`,
+
+      onSuccess: async (paymentResponse) => {
+        try {
+          // Verify payment with backend
+          await paymentsApi.verifyPayment(
+            paymentResponse,
+            token
+          );
+
+          // Show success only after backend verification
+          setBookingSuccess(true);
+
+          // Refresh Bites to update available spots
+          const response = await publicBitesApi.getAll({
+            page: 1,
+            limit: 100,
+            status: "PUBLISHED",
+            sortBy: "startDate",
+            sortOrder: "asc",
+          });
+
+          setBites(
+            response.data.filter(
+              (bite) =>
+                bite.isPublic &&
+                bite.status === "PUBLISHED" &&
+                new Date(bite.endDate).getTime() > Date.now()
+            )
+          );
+        } catch (error) {
+          setBookingError(
+            error instanceof Error
+              ? error.message
+              : "Payment verification failed. Please contact support."
+          );
+        } finally {
+          setBookingLoading(false);
+        }
+      },
+
+      onFailure: (response) => {
+        const orderId = response.error.metadata?.order_id;
+
+        if (orderId) {
+          void paymentsApi
+            .reportPaymentFailure(orderId, token)
+            .catch(console.error);
+        }
+
+        setBookingError(
+          response.error.description ||
+            "Payment failed. Please try again."
+        );
+
+        setBookingLoading(false);
+      },
+
+      onDismiss: () => {
+        // Do not mark payment failed just because Checkout was closed.
+        setBookingLoading(false);
+      },
+    });
+  } catch (error) {
+    setBookingError(
+      error instanceof Error
+        ? error.message
+        : "Unable to initiate booking. Please try again."
+    );
+
+    setBookingLoading(false);
   }
+}
+
+
 
   // =====================================================
   // RENDER
@@ -622,6 +715,30 @@ export default function UpcomingBitesSection() {
                       </span>
                     </div>
                   </div>
+
+
+<div
+  className="flex items-center gap-2"
+  style={{ color: COLORS.textSecondary }}
+>
+  <Wallet
+    size={16}
+    color={COLORS.primary}
+    className="shrink-0"
+  />
+
+
+<span>
+  {bite.price === 0
+    ? "Free"
+    : `${new Intl.NumberFormat("en", {
+        style: "currency",
+        currency: bite.currency || "INR",
+      }).format(bite.price / 100)} per guest`}
+</span>
+
+</div>
+
 
                   {bite.requirements && (
                     <div

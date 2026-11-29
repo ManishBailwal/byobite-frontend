@@ -7,9 +7,12 @@ import {
   Mail,
   Users,
   Utensils,
+  
 
+  
 
 } from "lucide-react";
+
 import { COLORS } from "@/lib/colors";
 
 const experienceLinks = [
@@ -230,6 +233,30 @@ export default function Footer() {
           <path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2ZM8.3 18H5.7V9.5h2.6V18ZM7 8.3a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3ZM18.3 18h-2.6v-4.1c0-1 0-2.2-1.4-2.2s-1.6 1.1-1.6 2.1V18h-2.6V9.5h2.5v1.2h.1a2.8 2.8 0 0 1 2.5-1.4c2.7 0 3.2 1.8 3.2 4.1V18Z" />
         </svg>
       </a>
+
+      {/* YouTube */}
+<a
+  href="https://www.youtube.com/@BringYourOwnBite"
+  target="_blank"
+  rel="noopener noreferrer"
+  aria-label="YouTube"
+  title="YouTube"
+  className="flex size-10 items-center justify-center rounded-full border transition-all duration-200 hover:-translate-y-1 hover:bg-[#E8EFE9]"
+  style={{
+    borderColor: COLORS.border,
+    color: COLORS.primary,
+  }}
+>
+  <svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="18"
+  height="18"
+  viewBox="0 0 24 24"
+  fill="currentColor"
+>
+  <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1C24 15.9 24 12 24 12s0-3.9-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z" />
+</svg>
+</a>
     </div>
   </div>
 

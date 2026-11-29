@@ -7,8 +7,8 @@ import {
   Mail,
   Users,
   Utensils,
- 
- 
+
+
 } from "lucide-react";
 import { COLORS } from "@/lib/colors";
 
@@ -96,173 +96,232 @@ export default function Footer() {
 
         {/* Main footer columns */}
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr] lg:gap-12">
-          {/* Brand */}
-          <div className="max-w-sm">
-            <Link href="/" className="inline-flex items-center gap-3">
-  <span
-    className="flex size-11 shrink-0 items-center justify-center rounded-2xl"
-    style={{
-      backgroundColor: COLORS.primary,
-      color: COLORS.accent,
-    }}
-  >
-    <Utensils size={22} />
-  </span>
+  {/* Brand */}
+  <div className="max-w-sm">
+    <Link href="/" className="inline-flex items-center gap-3">
+      <span
+        className="flex size-11 shrink-0 items-center justify-center rounded-2xl"
+        style={{
+          backgroundColor: COLORS.primary,
+          color: COLORS.accent,
+        }}
+      >
+        <Utensils size={22} />
+      </span>
 
-  <span className="flex flex-col leading-tight">
-    <span
-      className="text-xl font-bold tracking-tight"
-      style={{ color: COLORS.text }}
+      <span className="flex flex-col leading-tight">
+        <span
+          className="text-xl font-bold tracking-tight"
+          style={{ color: COLORS.text }}
+        >
+          BYOBite
+        </span>
+
+        <span
+          className="text-[11px] font-medium tracking-wide"
+          style={{ color: COLORS.primary }}
+        >
+          Bring People Together
+        </span>
+      </span>
+    </Link>
+
+    <p
+      className="mt-5 text-sm leading-7"
+      style={{ color: COLORS.textSecondary }}
     >
-      BYOBite
-    </span>
+      Bring your favourite food, meet new people, and make
+      meaningful connections through shared gatherings.
+      Join a Bite or host one of your own.
+    </p>
 
-    <span
-      className=" text-[11px] font-medium tracking-wide"
+    <a
+      href="mailto:byobite.official@gmail.com"
+      className="mt-5 inline-flex items-center gap-2 text-sm font-medium transition-colors hover:underline"
       style={{ color: COLORS.primary }}
     >
-      Bring People Together
-    </span>
-  </span>
-</Link>
+      <Mail size={16} />
+     byobite.official@gmail.com
+      <ArrowUpRight size={14} />
+    </a>
 
-            <p
-              className="mt-5 text-sm leading-7"
-              style={{ color: COLORS.textSecondary }}
-            >
-              Bring your favourite food, meet new people, and make
-              meaningful connections through shared gatherings.
-              Join a Bite or host one of your own.
-            </p>
+    {/* Social Media Links */}
+    <div className="mt-6 flex items-center gap-3">
+      {/* Instagram */}
+      <a
+        href="https://www.instagram.com/bringyourownbite/"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Instagram"
+        title="Instagram"
+        className="flex size-10 items-center justify-center rounded-full border transition-all duration-200 hover:-translate-y-1 hover:bg-[#E8EFE9]"
+        style={{
+          borderColor: COLORS.border,
+          color: COLORS.primary,
+        }}
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <rect x="3" y="3" width="18" height="18" rx="5" />
+          <circle cx="12" cy="12" r="4" />
+          <circle
+            cx="17.5"
+            cy="6.5"
+            r=".8"
+            fill="currentColor"
+            stroke="none"
+          />
+        </svg>
+      </a>
 
-            <a
-              href="mailto:byobite@mudbloom.in"
-              className="mt-5 inline-flex items-center gap-2 text-sm font-medium transition-colors hover:underline"
-              style={{ color: COLORS.primary }}
-            >
-              <Mail size={16} />
-              byobite@mudbloom.in
-              <ArrowUpRight size={14} />
-            </a>
+      {/* Facebook */}
+      <a
+        href="https://www.facebook.com/profile.php?id=61597146416260"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Facebook"
+        title="Facebook"
+        className="flex size-10 items-center justify-center rounded-full border transition-all duration-200 hover:-translate-y-1 hover:bg-[#E8EFE9]"
+        style={{
+          borderColor: COLORS.border,
+          color: COLORS.primary,
+        }}
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+        >
+          <path d="M13.5 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.6 1.6-1.6h1.7V3.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.3v3.2h2.8V21h3.4Z" />
+        </svg>
+      </a>
 
-            <div className="mt-5 flex items-center gap-3">
-              <a
-                href="https://www.instagram.com/bringyourownbite/"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Instagram"
-                className="flex size-10 items-center justify-center rounded-full border transition-colors hover:bg-[#E8EFE9]"
-                style={{
-                  borderColor: COLORS.border,
-                  color: COLORS.primary,
-                }}
-              >
-               <svg
-  xmlns="http://www.w3.org/2000/svg"
-  width="18"
-  height="18"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  strokeWidth="1.8"
-  strokeLinecap="round"
-  strokeLinejoin="round"
->
-  <rect x="3" y="3" width="18" height="18" rx="5" />
-  <circle cx="12" cy="12" r="4" />
-  <circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none" />
-</svg>
-              </a>
-            </div>
-          </div>
+      {/* LinkedIn */}
+      <a
+        href="https://www.linkedin.com/company/byobite/about/?viewAsMember=true"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="LinkedIn"
+        title="LinkedIn"
+        className="flex size-10 items-center justify-center rounded-full border transition-all duration-200 hover:-translate-y-1 hover:bg-[#E8EFE9]"
+        style={{
+          borderColor: COLORS.border,
+          color: COLORS.primary,
+        }}
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+        >
+          <path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2ZM8.3 18H5.7V9.5h2.6V18ZM7 8.3a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3ZM18.3 18h-2.6v-4.1c0-1 0-2.2-1.4-2.2s-1.6 1.1-1.6 2.1V18h-2.6V9.5h2.5v1.2h.1a2.8 2.8 0 0 1 2.5-1.4c2.7 0 3.2 1.8 3.2 4.1V18Z" />
+        </svg>
+      </a>
+    </div>
+  </div>
 
-          {/* Join and host */}
-          <div>
-            <h3
-              className="text-sm font-semibold"
-              style={{ color: COLORS.text }}
-            >
-              Get started
-            </h3>
+  {/* Join and host */}
+  <div>
+    <h3
+      className="text-sm font-semibold"
+      style={{ color: COLORS.text }}
+    >
+      Get started
+    </h3>
 
-            <ul className="mt-5 space-y-3.5">
-              <li>
-                <Link
-                  href="/bites"
-                  className="text-sm transition-colors hover:underline"
-                  style={{ color: COLORS.textSecondary }}
-                >
-                  Join a Bite
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/host-a-bite"
-                  className="text-sm transition-colors hover:underline"
-                  style={{ color: COLORS.textSecondary }}
-                >
-                  Host a Bite
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/#how-it-works"
-                  className="text-sm transition-colors hover:underline"
-                  style={{ color: COLORS.textSecondary }}
-                >
-                  How it works
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/#why-byobite"
-                  className="text-sm transition-colors hover:underline"
-                  style={{ color: COLORS.textSecondary }}
-                >
-                  Why BYOBite
-                </Link>
-              </li>
-            </ul>
-          </div>
+    <ul className="mt-5 space-y-3.5">
+      <li>
+        <Link
+          href="/bites"
+          className="text-sm transition-colors hover:underline"
+          style={{ color: COLORS.textSecondary }}
+        >
+          Join a Bite
+        </Link>
+      </li>
 
-          {/* About and contact */}
-          <div>
-            <h3
-              className="text-sm font-semibold"
-              style={{ color: COLORS.text }}
-            >
-              The BYOBite idea
-            </h3>
+      <li>
+        <Link
+          href="/host-a-bite"
+          className="text-sm transition-colors hover:underline"
+          style={{ color: COLORS.textSecondary }}
+        >
+          Host a Bite
+        </Link>
+      </li>
 
-            <p
-              className="mt-5 text-sm leading-7"
-              style={{ color: COLORS.textSecondary }}
-            >
-              Good food brings people together. We make it easier
-              to find a gathering, share an experience, and turn
-              new connections into memorable moments.
-            </p>
+      <li>
+        <Link
+          href="/#how-it-works"
+          className="text-sm transition-colors hover:underline"
+          style={{ color: COLORS.textSecondary }}
+        >
+          How it works
+        </Link>
+      </li>
 
-            <Link
-              href="/about"
-              className="mt-4 inline-flex items-center gap-2 text-sm font-semibold transition-colors hover:underline"
-              style={{ color: COLORS.primary }}
-            >
-              Our story
-              <ArrowRight size={16} />
-            </Link>
+      <li>
+        <Link
+          href="/#why-byobite"
+          className="text-sm transition-colors hover:underline"
+          style={{ color: COLORS.textSecondary }}
+        >
+          Why BYOBite
+        </Link>
+      </li>
+    </ul>
+  </div>
 
-            <Link
-              href="/host-a-bite"
-              className="mt-3 flex w-fit items-center gap-2 text-sm font-medium transition-colors hover:underline"
-              style={{ color: COLORS.secondary }}
-            >
-              <Utensils size={15} />
-              Start hosting
-            </Link>
-          </div>
-        </div>
+  {/* About and contact */}
+  <div>
+    <h3
+      className="text-sm font-semibold"
+      style={{ color: COLORS.text }}
+    >
+      The BYOBite idea
+    </h3>
 
+    <p
+      className="mt-5 text-sm leading-7"
+      style={{ color: COLORS.textSecondary }}
+    >
+      Good food brings people together. We make it easier
+      to find a gathering, share an experience, and turn
+      new connections into memorable moments.
+    </p>
+
+    <Link
+      href="/about"
+      className="mt-4 inline-flex items-center gap-2 text-sm font-semibold transition-colors hover:underline"
+      style={{ color: COLORS.primary }}
+    >
+      Our story
+      <ArrowRight size={16} />
+    </Link>
+
+    <Link
+      href="/host-a-bite"
+      className="mt-3 flex w-fit items-center gap-2 text-sm font-medium transition-colors hover:underline"
+      style={{ color: COLORS.secondary }}
+    >
+      <Utensils size={15} />
+      Start hosting
+    </Link>
+  </div>
+</div>
         {/* Bottom divider */}
         <div
           className="my-9 h-px w-full sm:my-10"
@@ -272,8 +331,8 @@ export default function Footer() {
         {/* Legal links */}
         <div className="flex flex-col gap-4 text-xs sm:flex-row sm:items-center sm:justify-between">
           <p style={{ color: COLORS.textMuted }}>
-  © 2026 Bring Your Own Bite. All rights reserved.
-</p>
+            © 2026 Bring Your Own Bite. All rights reserved.
+          </p>
 
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
             <Link
@@ -292,7 +351,7 @@ export default function Footer() {
               Terms of service
             </Link>
 
-             <Link
+            <Link
               href="/child-safety"
               className="transition-colors hover:underline"
               style={{ color: COLORS.textSecondary }}
@@ -305,7 +364,7 @@ export default function Footer() {
               className="transition-colors hover:underline"
               style={{ color: COLORS.textSecondary }}
             >
-             Pricing
+              Pricing
             </Link>
 
             <Link

@@ -486,7 +486,7 @@ export default function AdminBitesPage() {
             onClick={() =>
               router.push("/adminDashboard/bites/create-bite")
             }
-            className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition hover:opacity-85"
+            className="inline-flex items-center justify-center gap-2 cursor-pointer rounded-xl px-4 py-2.5 text-sm font-semibold transition hover:opacity-85"
             style={{
               backgroundColor: COLORS.primary,
               color: COLORS.textInverse,

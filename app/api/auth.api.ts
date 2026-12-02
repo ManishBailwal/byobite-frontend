@@ -1,5 +1,5 @@
 
-import { api } from './client';
+import { api } from "./client";
 
 // ==============================
 // Request Types
@@ -49,12 +49,25 @@ export interface LoginResponse {
     phone: string;
     profileImage: string | null;
     bio: string | null;
-    role: 'USER' | 'ADMIN' | 'SUPER_ADMIN';
+    role: "USER" | "ADMIN" | "SUPER_ADMIN";
     isEmailVerified: boolean;
     isPhoneVerified: boolean;
     ageVerifiedAt: string | null;
     createdAt: string;
   };
+}
+
+export interface ForgotPasswordResponse {
+  message: string;
+}
+
+export interface VerifyResetOtpResponse {
+  message: string;
+  resetToken: string;
+}
+
+export interface ResetPasswordResponse {
+  message: string;
 }
 
 // ==============================
@@ -63,23 +76,44 @@ export interface LoginResponse {
 
 export const authApi = {
   signup: (payload: SignupPayload) =>
-    api.post<LoginResponse>('/auth/signup', payload),
+    api.post<LoginResponse>("/auth/signup", payload),
 
   login: (payload: LoginPayload) =>
-    api.post<LoginResponse>('/auth/login', payload),
+    api.post<LoginResponse>("/auth/login", payload),
 
   refresh: (payload: RefreshTokenPayload) =>
-    api.post('/auth/refresh', payload),
+    api.post("/auth/refresh", payload),
 
   logout: (payload: RefreshTokenPayload) =>
-    api.post('/auth/logout', payload),
+    api.post("/auth/logout", payload),
+
+  // ============================
+  // Forgot Password
+  // ============================
 
   forgotPassword: (payload: ForgotPasswordPayload) =>
-    api.post('/auth/forgot-password', payload),
+    api.post<ForgotPasswordResponse>(
+      "/auth/forgot-password",
+      payload
+    ),
+
+  // ============================
+  // Verify Reset OTP
+  // ============================
 
   verifyResetOtp: (payload: VerifyResetOtpPayload) =>
-    api.post('/auth/verify-reset-otp', payload),
+    api.post<VerifyResetOtpResponse>(
+      "/auth/verify-reset-otp",
+      payload
+    ),
+
+  // ============================
+  // Reset Password
+  // ============================
 
   resetPassword: (payload: ResetPasswordPayload) =>
-    api.post('/auth/reset-password', payload),
+    api.post<ResetPasswordResponse>(
+      "/auth/reset-password",
+      payload
+    ),
 };

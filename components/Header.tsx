@@ -212,7 +212,7 @@ export default function Header() {
         type="button"
         onClick={handleLogout}
         disabled={loggingOut}
-        className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-colors hover:opacity-75 disabled:opacity-50"
+        className="flex w-full items-center gap-3 cursor-pointer rounded-xl px-3 py-3 text-sm font-medium transition-colors hover:opacity-75 disabled:opacity-50"
         style={{ color: COLORS.error }}
       >
         <LogOut size={18} />
@@ -473,7 +473,7 @@ export default function Header() {
                   type="button"
                   onClick={handleLogout}
                   disabled={loggingOut}
-                  className="flex items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium disabled:opacity-50"
+                  className="flex items-center gap-3 rounded-xl  px-3 py-3 text-left text-sm font-medium disabled:opacity-50"
                   style={{ color: COLORS.error }}
                 >
                   <LogOut size={18} />

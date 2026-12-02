@@ -64,3 +64,76 @@ export interface UserDashboardResponse {
 export const getUserDashboard = async (): Promise<UserDashboardResponse> => {
   return api.get<UserDashboardResponse>("/users/me/dashboard");
 };
+
+// ==============================
+// Bite Details Types
+// ==============================
+
+export interface BiteHost {
+  id: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  profileImage: string | null;
+  bio?: string | null;
+}
+
+export interface BitePayment {
+  id: string;
+  purpose: string;
+  provider: string;
+  status: string;
+  amount: number;
+  currency: string;
+  paidAt: string | null;
+  createdAt: string;
+}
+
+export interface BiteParticipant {
+  id: string;
+  userId: string;
+  guestCount: number;
+  status: string;
+  createdAt: string;
+  user: {
+    id: string;
+    fullName: string;
+    email: string;
+    phone: string;
+    profileImage: string | null;
+  };
+  payments: BitePayment[];
+}
+
+export interface BiteBooking {
+  id: string;
+  guestCount: number;
+  status: string;
+  createdAt: string;
+  payments: BitePayment[];
+}
+
+export interface BiteDetailsResponse {
+  role: "HOST" | "GUEST";
+  bite: DashboardBite & {
+    host: BiteHost;
+  };
+  participants?: BiteParticipant[];
+  booking?: BiteBooking;
+}
+
+// ==============================
+// Bite Details API
+// ==============================
+
+/**
+ * Fetch detailed information for a Bite.
+ * Available to the host and confirmed guests.
+ */
+export const getBiteDetails = async (
+  biteId: string,
+): Promise<BiteDetailsResponse> => {
+  return api.get<BiteDetailsResponse>(
+    `/users/me/bites/${biteId}/details`,
+  );
+};

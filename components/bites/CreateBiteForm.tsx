@@ -31,13 +31,19 @@ interface CreateBiteFormProps {
 }
 
 const categories = [
+  "BREAKFAST",
   "BRUNCH",
-  "DINNER",
   "LUNCH",
+  "DINNER",
   "PICNIC",
   "COFFEE",
   "POTLUCK",
   "BBQ",
+  "DESSERT",
+  "TEA",
+  "STREET_FOOD",
+  "FOOD_TASTING",
+  "COOKING_TOGETHER",
   "OTHER",
 ];
 
@@ -358,7 +364,7 @@ export default function CreateBiteForm({
                         key={item}
                         type="button"
                         onClick={() => setCategory(item)}
-                        className={`rounded-xl border px-3 py-3 text-xs font-semibold transition ${
+                        className={`rounded-xl border px-3 py-3 cursor-pointer text-xs font-semibold transition ${
                           category === item
                             ? "border-[#64866a] bg-[#edf3ed] text-[#426b50]"
                             : "border-[#e8e7e1] bg-white text-[#77776e] hover:border-[#a9bca9]"

@@ -717,7 +717,7 @@ const displayedBites =
                 <button
                   type="button"
                   onClick={() => setActiveTab("joined")}
-                  className="rounded-lg px-5 py-2.5 text-sm font-semibold transition"
+                  className="rounded-lg px-5 py-2.5 text-sm cursor-pointer font-semibold transition"
                   style={{
                     backgroundColor:
                       activeTab === "joined"
@@ -735,7 +735,7 @@ const displayedBites =
                 <button
                   type="button"
                   onClick={() => setActiveTab("hosted")}
-                  className="rounded-lg px-5 py-2.5 text-sm font-semibold transition"
+                  className="rounded-lg px-5 py-2.5 text-sm cursor-pointer font-semibold transition"
                   style={{
                     backgroundColor:
                       activeTab === "hosted"
@@ -865,6 +865,7 @@ function BiteList({ bites }: { bites: Bite[] }) {
 // BITE CARD
 // =====================================================
 
+
 function BiteCard({
   bite,
   isLast,
@@ -891,146 +892,153 @@ function BiteCard({
         : null;
 
   return (
-    <div
-      className={`grid gap-3 px-4 py-4 transition-colors sm:px-5 lg:grid-cols-[minmax(220px,1.6fr)_minmax(150px,1fr)_minmax(150px,1fr)_minmax(110px,0.8fr)_minmax(105px,0.7fr)] lg:items-center lg:gap-4 ${
-        isLast ? "" : "border-b"
-      }`}
-      style={{
-        borderColor: COLORS.border,
-      }}
+    <Link
+      href={`/userDashboard/bites/${bite.id}`}
+      className="block cursor-pointer transition-colors hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset"
+      aria-label={`View details for ${bite.title}`}
     >
-      {/* Bite title and category */}
+      <div
+        className={`grid gap-3 px-4 py-4 transition-colors sm:px-5 lg:grid-cols-[minmax(220px,1.6fr)_minmax(150px,1fr)_minmax(150px,1fr)_minmax(110px,0.8fr)_minmax(105px,0.7fr)] lg:items-center lg:gap-4 ${
+          isLast ? "" : "border-b"
+        }`}
+        style={{
+          borderColor: COLORS.border,
+        }}
+      >
+        {/* Bite title and category */}
 
-      <div className="flex min-w-0 items-center gap-3">
-        <div
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
-          style={{
-            backgroundColor: COLORS.primaryLight,
-            color: COLORS.primary,
-          }}
-        >
-          <UtensilsCrossed size={19} strokeWidth={1.8} />
-        </div>
-
-        <div className="min-w-0">
-          <p
-            className="truncate text-sm font-semibold"
-            style={{ color: COLORS.text }}
-            title={bite.title}
+        <div className="flex min-w-0 items-center gap-3">
+          <div
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
+            style={{
+              backgroundColor: COLORS.primaryLight,
+              color: COLORS.primary,
+            }}
           >
-            {bite.title}
-          </p>
+            <UtensilsCrossed size={19} strokeWidth={1.8} />
+          </div>
 
-          <div className="mt-1 flex flex-wrap items-center gap-2">
-            <span
-              className="text-[11px] font-medium uppercase tracking-wide"
-              style={{ color: COLORS.textMuted }}
+          <div className="min-w-0">
+            <p
+              className="truncate text-sm font-semibold"
+              style={{ color: COLORS.text }}
+              title={bite.title}
             >
-              {bite.category || "Gathering"}
-            </span>
+              {bite.title}
+            </p>
 
-            {activityLabel && (
-              <>
-                <span style={{ color: COLORS.border }}>•</span>
-                <span
-                  className="text-[11px] font-semibold"
-                  style={{
-                    color:
-                      bite.activityType === "JOINED"
-                        ? COLORS.primary
-                        : COLORS.info,
-                  }}
-                >
-                  {activityLabel}
-                </span>
-              </>
-            )}
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              <span
+                className="text-[11px] font-medium uppercase tracking-wide"
+                style={{ color: COLORS.textMuted }}
+              >
+                {bite.category || "Gathering"}
+              </span>
+
+              {activityLabel && (
+                <>
+                  <span style={{ color: COLORS.border }}>•</span>
+                  <span
+                    className="text-[11px] font-semibold"
+                    style={{
+                      color:
+                        bite.activityType === "JOINED"
+                          ? COLORS.primary
+                          : COLORS.info,
+                    }}
+                  >
+                    {activityLabel}
+                  </span>
+                </>
+              )}
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Location */}
+        {/* Location */}
 
-      <div className="flex min-w-0 items-center gap-2 pl-14 text-sm lg:pl-0">
-        <MapPin
-          size={15}
-          className="shrink-0"
-          style={{ color: COLORS.textMuted }}
-        />
-
-        <span
-          className="truncate"
-          style={{ color: COLORS.textSecondary }}
-          title={bite.location}
-        >
-          {bite.location || "Location not specified"}
-        </span>
-      </div>
-
-      {/* Date and time */}
-
-      <div className="flex items-center gap-2 pl-14 text-sm lg:pl-0">
-        <CalendarDays
-          size={15}
-          className="shrink-0"
-          style={{ color: COLORS.textMuted }}
-        />
-
-        <div className="min-w-0">
-          <p style={{ color: COLORS.textSecondary }}>
-            {bite.date}
-          </p>
-
-          <p
-            className="mt-0.5 text-xs"
+        <div className="flex min-w-0 items-center gap-2 pl-14 text-sm lg:pl-0">
+          <MapPin
+            size={15}
+            className="shrink-0"
             style={{ color: COLORS.textMuted }}
-          >
-            {bite.time}
-          </p>
-        </div>
-      </div>
-
-      {/* Capacity */}
-
-      <div className="flex items-center gap-2 pl-14 text-sm lg:pl-0">
-        <Users
-          size={15}
-          className="shrink-0"
-          style={{ color: COLORS.textMuted }}
-        />
-
-        <span style={{ color: COLORS.textSecondary }}>
-          {typeof bite.guestCount === "number"
-            ? bite.guestCount
-            : "—"}
-
-          {typeof bite.maxParticipants === "number"
-            ? ` / ${bite.maxParticipants}`
-            : ""}
-        </span>
-      </div>
-
-      {/* Status */}
-
-      <div className="flex items-center gap-2 pl-14 lg:pl-0">
-        <span
-          className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold"
-          style={{
-            backgroundColor: statusStyles.background,
-            color: statusStyles.color,
-          }}
-        >
-          <span
-            className="h-1.5 w-1.5 rounded-full"
-            style={{ backgroundColor: statusStyles.color }}
           />
 
-          {bite.status
-            ? bite.status.charAt(0) +
-              bite.status.slice(1).toLowerCase()
-            : "Upcoming"}
-        </span>
+          <span
+            className="truncate"
+            style={{ color: COLORS.textSecondary }}
+            title={bite.location}
+          >
+            {bite.location || "Location not specified"}
+          </span>
+        </div>
+
+        {/* Date and time */}
+
+        <div className="flex items-center gap-2 pl-14 text-sm lg:pl-0">
+          <CalendarDays
+            size={15}
+            className="shrink-0"
+            style={{ color: COLORS.textMuted }}
+          />
+
+          <div className="min-w-0">
+            <p style={{ color: COLORS.textSecondary }}>
+              {bite.date}
+            </p>
+
+            <p
+              className="mt-0.5 text-xs"
+              style={{ color: COLORS.textMuted }}
+            >
+              {bite.time}
+            </p>
+          </div>
+        </div>
+
+        {/* Capacity */}
+
+        <div className="flex items-center gap-2 pl-14 text-sm lg:pl-0">
+          <Users
+            size={15}
+            className="shrink-0"
+            style={{ color: COLORS.textMuted }}
+          />
+
+          <span style={{ color: COLORS.textSecondary }}>
+            {typeof bite.guestCount === "number"
+              ? bite.guestCount
+              : "—"}
+
+            {typeof bite.maxParticipants === "number"
+              ? ` / ${bite.maxParticipants}`
+              : ""}
+          </span>
+        </div>
+
+        {/* Status */}
+
+        <div className="flex items-center gap-2 pl-14 lg:pl-0">
+          <span
+            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold"
+            style={{
+              backgroundColor: statusStyles.background,
+              color: statusStyles.color,
+            }}
+          >
+            <span
+              className="h-1.5 w-1.5 rounded-full"
+              style={{ backgroundColor: statusStyles.color }}
+            />
+
+            {bite.status
+              ? bite.status.charAt(0) +
+                bite.status.slice(1).toLowerCase()
+              : "Upcoming"}
+          </span>
+        </div>
       </div>
-    </div>
+    </Link>
   );
 }
+

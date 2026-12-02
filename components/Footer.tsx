@@ -30,11 +30,7 @@ const experienceLinks = [
   },
 ];
 
-const aboutLinks = [
-  { label: "How it works", href: "/#how-it-works" },
-  { label: "Why BYOBite", href: "/#why-byobite" },
-  { label: "Our story", href: "/about" },
-];
+
 
 export default function Footer() {
   return (
@@ -302,11 +298,21 @@ export default function Footer() {
 
       <li>
         <Link
-          href="/#why-byobite"
+          href="/operations"
           className="text-sm transition-colors hover:underline"
           style={{ color: COLORS.textSecondary }}
         >
-          Why BYOBite
+          Our Operations
+        </Link>
+      </li>
+
+      <li>
+        <Link
+          href="/blog"
+          className="text-sm transition-colors hover:underline"
+          style={{ color: COLORS.textSecondary }}
+        >
+         Blogs
         </Link>
       </li>
     </ul>

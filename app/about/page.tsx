@@ -339,75 +339,123 @@ export default function AboutPage() {
         </section>
 
         {/* Why we exist */}
-        <section
-          className="border-y"
-          style={{
-            backgroundColor: COLORS.surface,
-            borderColor: COLORS.borderLight,
-          }}
+       
+<section
+  className="border-y"
+  style={{
+    backgroundColor: COLORS.surface,
+    borderColor: COLORS.borderLight,
+  }}
+>
+  <div className="mx-auto grid w-full max-w-[1600px] gap-8 px-5 py-14 sm:px-8 sm:py-16 lg:grid-cols-[0.7fr_1.3fr] lg:items-start lg:gap-20 lg:px-12 lg:py-20 xl:px-16">
+    <div>
+      <p
+        className="text-xs font-bold tracking-[0.18em]"
+        style={{ color: COLORS.secondary }}
+      >
+        WHY WE EXIST
+      </p>
+
+      <h2
+        className="mt-4 max-w-md text-3xl font-semibold leading-tight tracking-[-0.04em] sm:text-4xl"
+        style={{ color: COLORS.primary }}
+      >
+        A little food. A little courage. A lot more connection.
+      </h2>
+    </div>
+
+    <div className="space-y-5">
+      <p
+        className="text-base leading-8 sm:text-lg"
+        style={{ color: COLORS.textSecondary }}
+      >
+        Making new friends as an adult isn't always easy.
+        We have busy schedules, familiar routines, and fewer
+        opportunities to meet people outside our usual circles.
+        Sometimes, all it takes is a shared interest and a
+        reason to sit down together.
+      </p>
+
+      <p
+        className="text-base leading-8 sm:text-lg"
+        style={{ color: COLORS.textSecondary }}
+      >
+        <span
+          className="font-semibold"
+          style={{ color: COLORS.primary }}
         >
-          <div className="mx-auto grid w-full max-w-[1600px] gap-8 px-5 py-14 sm:px-8 sm:py-16 lg:grid-cols-[0.7fr_1.3fr] lg:items-start lg:gap-20 lg:px-12 lg:py-20 xl:px-16">
-            <div>
-              <p
-                className="text-xs font-bold tracking-[0.18em]"
-                style={{ color: COLORS.secondary }}
-              >
-                WHY WE EXIST
-              </p>
+          That's the idea behind BYOBite.
+        </span>{" "}
+        We're creating a space where people can discover
+        gatherings, join a Bite, or host one of their own.
+        It's about sharing experiences, enjoying good food,
+        meeting people you might never have crossed paths with,
+        and making room for new friendships. Whether you bring
+        something to share or simply come as you are, there's
+        a place for you at the table.
+      </p>
 
-              <h2
-                className="mt-4 max-w-md text-3xl font-semibold leading-tight tracking-[-0.04em] sm:text-4xl"
-                style={{ color: COLORS.primary }}
-              >
-                A little food. A little courage. A lot more connection.
-              </h2>
-            </div>
+      {/* Meaning Behind BYOBite */}
+      <div
+        className="rounded-xl border p-5 sm:p-6"
+        style={{
+          borderColor: COLORS.borderLight,
+          backgroundColor: COLORS.primaryLight,
+        }}
+      >
+        <p
+          className="text-xs font-bold uppercase tracking-[0.18em]"
+          style={{ color: COLORS.secondary }}
+        >
+          THE IDEA BEHIND OUR NAME
+        </p>
 
-            <div className="space-y-5">
-              <p
-                className="text-base leading-8 sm:text-lg"
-                style={{ color: COLORS.textSecondary }}
-              >
-                Making new friends as an adult isn't always easy.
-                We have busy schedules, familiar routines, and fewer
-                opportunities to meet people outside our usual circles.
-                Sometimes, all it takes is a shared interest and a
-                reason to sit down together.
-              </p>
+        <h3
+          className="mt-3 text-xl font-semibold sm:text-2xl"
+          style={{ color: COLORS.primary }}
+        >
+          BYOBite = Bring Your Own Bite.
+        </h3>
 
-              <p
-                className="text-base leading-8 sm:text-lg"
-                style={{ color: COLORS.textSecondary }}
-              >
-                <span
-                  className="font-semibold"
-                  style={{ color: COLORS.primary }}
-                >
-                  That's the idea behind BYOBite.
-                </span>{" "}
-                We're creating a space where people can discover
-                gatherings, join a Bite, or host one of their own.
-                Bring your favourite food, meet people you might
-                never have crossed paths with, and make room for
-                new friendships.
-              </p>
+        <p
+          className="mt-3 text-sm leading-7 sm:text-base"
+          style={{ color: COLORS.textSecondary }}
+        >
+          BYOBite was born from the simple idea of bringing
+          people together through food. The name captures the
+          spirit of sharing a meal, discovering new flavours,
+          and creating connections around the table.
+        </p>
 
-              <div
-                className="inline-flex items-center gap-3 rounded-xl px-4 py-3"
-                style={{ backgroundColor: COLORS.primaryLight }}
-              >
-                <Sparkles size={18} color={COLORS.primary} />
+        <p
+          className="mt-3 text-sm leading-7 sm:text-base"
+          style={{ color: COLORS.textSecondary }}
+        >
+          But bringing food isn't a requirement. You can bring
+          something to share or simply show up ready for good
+          conversations and new connections. Because it's not
+          just about what you bring to the table — it's about
+          the people you meet around it.
+        </p>
+      </div>
 
-                <span
-                  className="text-sm font-medium"
-                  style={{ color: COLORS.primary }}
-                >
-                  Your food. Your people. Your kind of gathering.
-                </span>
-              </div>
-            </div>
-          </div>
-        </section>
+      <div
+        className="inline-flex items-center gap-3 rounded-xl px-4 py-3"
+        style={{ backgroundColor: COLORS.primaryLight }}
+      >
+        <Sparkles size={18} color={COLORS.primary} />
+
+        <span
+          className="text-sm font-medium"
+          style={{ color: COLORS.primary }}
+        >
+          Your food. Your people. Your kind of gathering.
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
 
         {/* Two core experiences */}
         <section
